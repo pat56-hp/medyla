@@ -19,6 +19,7 @@ migrate_working_dir/
 
 # Flutter/Dart/Pub related
 .dart_tool/
+.claude/
 .flutter-plugins
 .flutter-plugins-dependencies
 .packages
@@ -44,10 +45,6 @@ app.*.map.json
 /ios/Flutter/Flutter.framework
 /ios/Flutter/Flutter.podspec
 
-# Generated files (optional - uncomment if you want to ignore)
-# *.g.dart
-# *.freezed.dart
-
-# Environment
-.env
-.env.*
+AGENTS.md
+spec.md
+CLAUDE.md
