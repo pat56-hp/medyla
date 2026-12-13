@@ -67,7 +67,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: isDark ? const Color(0xFF121510) : kSurface,
+      scaffoldBackgroundColor: isDark ? const Color(0xFF121510) : kSurfaceCream,
       visualDensity: VisualDensity.standard,
 
       // Typographie système (SF Pro / Roboto) — taille/bold selon capture

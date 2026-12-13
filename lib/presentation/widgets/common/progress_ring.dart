@@ -28,20 +28,27 @@ class ProgressRing extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: clamped,
-              strokeWidth: strokeWidth,
-              strokeCap: StrokeCap.round,
-              color: color,
-              backgroundColor: trackColor,
-            ),
-          ),
-          if (child != null) child!,
-        ],
+      child: TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0, end: clamped),
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeOutCubic,
+        builder: (context, animated, _) {
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.expand(
+                child: CircularProgressIndicator(
+                  value: animated,
+                  strokeWidth: strokeWidth,
+                  strokeCap: StrokeCap.round,
+                  color: color,
+                  backgroundColor: trackColor,
+                ),
+              ),
+              if (child != null) child!,
+            ],
+          );
+        },
       ),
     );
   }

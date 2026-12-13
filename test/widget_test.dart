@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medyla/app.dart';
 import 'package:medyla/presentation/widgets/navigation/bottom_dock.dart';
@@ -24,6 +25,18 @@ void main() {
       find.descendant(of: dock, matching: find.text('Profil')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Accueil sans débordement sur un petit écran', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bonjour'), findsOneWidget);
   });
 
   testWidgets('Le calendrier n\'est pas un onglet du dock', (tester) async {

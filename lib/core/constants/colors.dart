@@ -49,6 +49,25 @@ const Color kPriorityHigh = Color(0xFFFFB74D);
 const Color kPriorityCritical = Color(0xFFE57373);
 
 // ┌─────────────────────────────────────────────────────────────────┐
+// │ FONDS & ACCENTS (U3.1)                                          │
+// └─────────────────────────────────────────────────────────────────┘
+const Color kSurfaceCream = Color(0xFFFAFBF7); // Fond global crème
+const Color kMintSurface = Color(0xFFEDF5EE); // Hero / puces
+const Color kInk = Color(0xFF1E2A22); // Chiffres, titres
+const Color kForest = Color(0xFF3F5F45); // Vert sauge profond
+const Color kSageMuted = Color(0xFF6B7A6B); // Libellés secondaires
+
+const Color kPeach = Color(0xFFF2A68C);
+const Color kLavender = Color(0xFFB9A7E6);
+const Color kSky = Color(0xFF9FC6E8);
+const Color kAmber = Color(0xFFF2C879);
+
+const Color kPeachSoft = Color(0xFFFDF0EB);
+const Color kLavenderSoft = Color(0xFFF1EDFB);
+const Color kSkySoft = Color(0xFFEAF3FB);
+const Color kAmberSoft = Color(0xFFFFF6E5);
+
+// ┌─────────────────────────────────────────────────────────────────┐
 // │ OMBRES                                                          │
 // └─────────────────────────────────────────────────────────────────┘
 const Color kShadowLight = Color(0x1A000000); // Ombre douce carte
