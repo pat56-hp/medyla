@@ -1,6 +1,3 @@
-/// Configuration du routing avec go_router pour MEDYLA
-/// Routes déclaratives avec tabs shell + FAB overlay
-
 import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 
@@ -44,6 +41,7 @@ class AppRouter {
 
 class _ScaffoldWithNavBar extends StatelessWidget {
   const _ScaffoldWithNavBar({required this.child});
+
   final Widget child;
 
   @override

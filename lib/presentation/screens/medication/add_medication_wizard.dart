@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:medyla/domain/entities/medication.dart';
-import 'package:medyla/presentation/widgets/medication/frequency_config_form.dart';
+import 'package:medyla/presentation/widgets/medication/frequency_config_form.dart' as freq_form;
 import 'package:medyla/presentation/widgets/medication/dosage_form.dart';
 
 class AddMedicationWizard extends StatefulWidget {
