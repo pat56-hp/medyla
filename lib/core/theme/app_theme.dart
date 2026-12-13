@@ -25,11 +25,13 @@ const List<BoxShadow> kShadowCardDark = [
 BoxDecoration kCardDecoration({
   Color color = kSurface,
   List<BoxShadow>? shadow,
+  BoxBorder? border,
   double radius = kRadiusLarge,
 }) {
   return BoxDecoration(
     color: color,
     borderRadius: BorderRadius.circular(radius),
+    border: border,
     boxShadow: shadow ?? kShadowCardLight,
   );
 }

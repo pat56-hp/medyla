@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:medyla/core/constants/colors.dart';
 import 'package:medyla/core/theme/app_theme.dart';
 
-/// Carte réutilisable : fond blanc, coins arrondis, ombre douce.
+/// Carte réutilisable : fond blanc, coins arrondis, ombre douce (optionnelle).
 class AppCard extends StatelessWidget {
   const AppCard({
     required this.child,
@@ -11,6 +11,8 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.color = kSurface,
     this.radius = kRadiusLarge,
+    this.shadow,
+    this.border,
   });
 
   final Widget child;
@@ -19,10 +21,19 @@ class AppCard extends StatelessWidget {
   final Color color;
   final double radius;
 
+  /// Ombres de la carte. Passer `const []` pour une carte sans ombre.
+  final List<BoxShadow>? shadow;
+  final BoxBorder? border;
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: kCardDecoration(color: color, radius: radius),
+      decoration: kCardDecoration(
+        color: color,
+        radius: radius,
+        shadow: shadow,
+        border: border,
+      ),
       child: Material(
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(radius),

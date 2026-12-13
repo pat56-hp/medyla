@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:medyla/core/constants/colors.dart';
-import 'package:medyla/core/theme/app_theme.dart';
 
 /// Barre de navigation basse façon « pilule » translucide avec le bouton « + »
 /// complètement excentré à droite.
@@ -40,18 +39,32 @@ class BottomDock extends StatelessWidget {
               height: 68,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(34),
-                boxShadow: kShadowCardMedium,
+                boxShadow: [
+                  BoxShadow(
+                    color: kForest.withValues(alpha: 0.10),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(34),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                  filter: ImageFilter.blur(sigmaX: 26, sigmaY: 26),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: kSurface.withValues(alpha: 0.72),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          kSurface.withValues(alpha: 0.62),
+                          kSurface.withValues(alpha: 0.34),
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(34),
                       border: Border.all(
-                        color: kSurface.withValues(alpha: 0.6),
+                        color: kSurface.withValues(alpha: 0.85),
+                        width: 1.2,
                       ),
                     ),
                     child: Row(
@@ -143,8 +156,8 @@ class _AddButton extends StatelessWidget {
       child: Material(
         color: kSurface,
         shape: const CircleBorder(),
-        elevation: 4,
-        shadowColor: kShadowMedium,
+        elevation: 8,
+        shadowColor: kForest.withValues(alpha: 0.55),
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onPressed,

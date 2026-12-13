@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:medyla/core/constants/colors.dart';
+import 'package:medyla/core/demo/demo_adherence.dart';
 import 'package:medyla/core/theme/app_theme.dart';
 import 'package:medyla/domain/entities/dose_event.dart';
+import 'package:medyla/presentation/widgets/common/adherence_ring.dart';
 import 'package:medyla/presentation/widgets/common/app_card.dart';
-import 'package:medyla/presentation/widgets/common/app_image.dart';
 import 'package:medyla/presentation/widgets/common/circle_icon_button.dart';
 import 'package:medyla/presentation/widgets/common/progress_ring.dart';
 import 'package:medyla/presentation/widgets/common/section_header.dart';
@@ -44,7 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
         children: [
           _Header(onCalendarTap: _openCalendar),
           const SizedBox(height: 22),
@@ -60,7 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 14),
           const _PageDots(),
           const SizedBox(height: 26),
-          const SectionHeader(title: 'Récemment ajoutés'),
+          SectionHeader(
+            title: 'Récemment ajoutés',
+            trailingLabel: 'Tout voir',
+            onTrailingTap: () => context.go('/treatments'),
+          ),
           const SizedBox(height: 12),
           const _RecentCarousel(),
           const SizedBox(height: 26),
@@ -224,7 +229,6 @@ class _WeekStrip extends StatelessWidget {
           children: List.generate(days.length, (i) {
             final day = days[i];
             final isSelected = _sameDay(day, selectedDay);
-            final isPast = day.isBefore(today);
 
             return GestureDetector(
               onTap: () => onDayTap(day),
@@ -240,47 +244,12 @@ class _WeekStrip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 7),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    curve: Curves.easeOut,
-                    width: 38,
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isSelected ? kSagePrimary : kSurface,
-                      border: Border.all(
-                        color: isSelected
-                            ? kSagePrimary
-                            : isPast
-                            ? kDoseMissed
-                            : kDosePending,
-                        width: 1.2,
-                      ),
-                    ),
-                    child: Text(
-                      '${day.day}',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: isSelected
-                            ? FontWeight.w800
-                            : FontWeight.w500,
-                        color: isSelected ? kSurface : kInk,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Container(
-                    width: 14,
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: isPast
-                          ? kDoseMissed
-                          : isSelected
-                          ? kSagePrimary
-                          : kDosePending.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
+                  _HomeDayRing(
+                    day: day,
+                    adherence: demoAdherenceFor(day),
+                    isSelected: isSelected,
+                    isToday: _sameDay(day, today),
+                    isFuture: day.isAfter(today),
                   ),
                 ],
               ),
@@ -298,6 +267,85 @@ class _WeekStrip extends StatelessWidget {
 
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+/// Anneau de la ligne de jours de l'accueil : même lecture que le calendrier
+/// (part de prises effectuées), sans anneau si aucune prise n'est paramétrée.
+class _HomeDayRing extends StatelessWidget {
+  const _HomeDayRing({
+    required this.day,
+    required this.adherence,
+    required this.isSelected,
+    required this.isToday,
+    required this.isFuture,
+  });
+
+  final DateTime day;
+  final DayAdherence adherence;
+  final bool isSelected;
+  final bool isToday;
+  final bool isFuture;
+
+  static const double _size = 38;
+
+  Color get _ringColor {
+    if (isSelected) return kSurface;
+    if (adherence.progress <= 0) return kDoseMissed;
+    if (adherence.progress >= 0.5) return kSagePrimary;
+    return kAmber;
+  }
+
+  Color get _trackColor {
+    if (isSelected) return kSurface.withValues(alpha: 0.35);
+    if (isFuture) return kDosePending.withValues(alpha: 0.30);
+    if (adherence.progress <= 0) return kDoseMissed.withValues(alpha: 0.20);
+    return kSagePrimary.withValues(alpha: 0.18);
+  }
+
+  Color get _textColor {
+    if (isSelected) return kSurface;
+    if (!adherence.scheduled) return kSageMuted;
+    if (isFuture) return kTextSecondary;
+    if (adherence.progress <= 0) return kDoseMissed;
+    return isToday ? kForest : kInk;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(
+      '${day.day}',
+      style: TextStyle(
+        fontSize: 14,
+        fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+        color: _textColor,
+      ),
+    );
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOut,
+      width: _size,
+      height: _size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isSelected
+            ? kSagePrimary
+            : isToday
+            ? kMintSurface
+            : Colors.transparent,
+      ),
+      child: adherence.scheduled
+          ? AdherenceRing(
+              progress: isFuture ? 0 : adherence.progress,
+              color: _ringColor,
+              trackColor: _trackColor,
+              size: _size,
+              strokeWidth: 2.6,
+              child: Center(child: label),
+            )
+          : Center(child: label),
+    );
+  }
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -457,10 +505,10 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IntrinsicHeight(
+    return const IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: const [
+        children: [
           Expanded(
             child: _StatCard(
               value: '14:00',
@@ -633,97 +681,264 @@ class _PageDots extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────
 // Carousel « Récemment ajoutés »
 // ─────────────────────────────────────────────────────────────
+/// Donnée d'affichage d'un médicament récemment ajouté (démo).
+class _RecentMedication {
+  const _RecentMedication({
+    required this.name,
+    required this.dosage,
+    required this.schedule,
+    required this.stockLabel,
+    required this.stock,
+    required this.accent,
+    required this.deepAccent,
+    required this.tint,
+  });
+
+  final String name;
+  final String dosage;
+  final String schedule;
+  final String stockLabel;
+  final double stock;
+  final Color accent;
+  final Color deepAccent;
+  final Color tint;
+}
+
 class _RecentCarousel extends StatelessWidget {
   const _RecentCarousel();
 
-  static const _items = [
-    ('Doliprane', '500 mg', '1 cp'),
-    ('Ibuprofène', '200 mg', '1 cp'),
-    ('Amoxicilline', '1 g', '1 gél'),
+  static const List<_RecentMedication> _items = [
+    _RecentMedication(
+      name: 'Doliprane',
+      dosage: '500 mg · 1 comprimé',
+      schedule: 'Matin',
+      stockLabel: 'Stock 41 %',
+      stock: 0.41,
+      accent: kSagePrimary,
+      deepAccent: kForest,
+      tint: kMintSurface,
+    ),
+    _RecentMedication(
+      name: 'Ibuprofène',
+      dosage: '200 mg · 1 comprimé',
+      schedule: 'Si besoin',
+      stockLabel: 'Stock 68 %',
+      stock: 0.68,
+      accent: kLavender,
+      deepAccent: Color(0xFF6B5BB0),
+      tint: kLavenderSoft,
+    ),
+    _RecentMedication(
+      name: 'Amoxicilline',
+      dosage: '1 g · 1 gélule',
+      schedule: '3× / jour',
+      stockLabel: 'Stock 82 %',
+      stock: 0.82,
+      accent: kSky,
+      deepAccent: Color(0xFF3F6F95),
+      tint: kSkySoft,
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 124,
+      height: 184,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         itemCount: _items.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (context, i) {
-          final item = _items[i];
-          return SizedBox(
-            width: 300,
-            child: AppCard(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  AppImage(
-                    image: i == 0 ? const AssetImage('assets/icon.png') : null,
-                    width: 80,
-                    height: 80,
-                    radius: kRadiusLarge,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          item.$1,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                                color: kInk,
-                              ),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            _Chip(text: item.$2),
-                            const SizedBox(width: 6),
-                            _Chip(text: item.$3),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
+        itemBuilder: (context, i) => _RecentMedCard(item: _items[i]),
       ),
     );
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text});
+/// Carte « poster » : visuel teinté en haut (icône + fréquence) et
+/// informations lisibles en bas (nom, dosage, stock).
+class _RecentMedCard extends StatelessWidget {
+  const _RecentMedCard({required this.item});
 
-  final String text;
+  final _RecentMedication item;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SizedBox(
+      width: 172,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(kRadiusXLarge),
+          border: Border.all(color: kSurface, width: 1.2),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [item.tint, kSurface],
+            stops: const [0, 0.68],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: item.accent.withValues(alpha: 0.18),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(kRadiusXLarge - 1),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 84, child: _MedicationVisual(item: item)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
+                        color: kInk,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      item.dosage,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 11,
+                        color: kSageMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: item.stock,
+                        minHeight: 4,
+                        backgroundColor: item.tint,
+                        color: item.accent,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.stockLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: kSageMuted,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          LucideIcons.chevronRight,
+                          size: 14,
+                          color: kSageMuted,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Partie haute de la carte : halos colorés, pastille d'icône et badge
+/// de fréquence.
+class _MedicationVisual extends StatelessWidget {
+  const _MedicationVisual({required this.item});
+
+  final _RecentMedication item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned(
+          top: -36,
+          right: -28,
+          child: _Halo(size: 104, color: item.accent.withValues(alpha: 0.16)),
+        ),
+        Positioned(
+          bottom: -8,
+          right: 40,
+          child: _Halo(size: 40, color: item.accent.withValues(alpha: 0.12)),
+        ),
+        Positioned(
+          top: 12,
+          left: 12,
+          child: Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: kSurface,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: item.accent.withValues(alpha: 0.28),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Icon(LucideIcons.pill, size: 22, color: item.accent),
+          ),
+        ),
+        Positioned(
+          top: 16,
+          right: 12,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: kSurface.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              item.schedule,
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                color: item.deepAccent,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Halo extends StatelessWidget {
+  const _Halo({required this.size, required this.color});
+
+  final double size;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: kMintSurface,
-        borderRadius: BorderRadius.circular(7),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.w700,
-          color: kForest,
-        ),
-      ),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -837,6 +1052,8 @@ class _DoseTimelineTile extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 10),
               child: AppCard(
                 padding: const EdgeInsets.all(12),
+                shadow: const [],
+                //border: Border.all(color: kMintSurface, width: 1.2),
                 child: Row(
                   children: [
                     Container(
