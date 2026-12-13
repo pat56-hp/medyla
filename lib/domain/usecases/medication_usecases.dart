@@ -35,7 +35,9 @@ class CreateMedicationUseCase {
     if (cipCode != null && cipCode.isNotEmpty) {
       final existing = await _repository.findByCipCode(cipCode);
       if (existing != null) {
-        throw StateError('Un médicament avec ce code CIP existe déjà: ${existing.name}');
+        throw StateError(
+          'Un médicament avec ce code CIP existe déjà: ${existing.name}',
+        );
       }
     }
 
@@ -58,7 +60,8 @@ class CreateMedicationUseCase {
     return _repository.create(medication);
   }
 
-  String _generateId() => DateTime.now().microsecondsSinceEpoch.toRadixString(36) +
+  String _generateId() =>
+      DateTime.now().microsecondsSinceEpoch.toRadixString(36) +
       (DateTime.now().microsecondsSinceEpoch % 1000).toRadixString(36);
 }
 
@@ -121,7 +124,9 @@ class UpdateMedicationUseCase {
     if (medication.cipCode != null && medication.cipCode!.isNotEmpty) {
       final existing = await _repository.findByCipCode(medication.cipCode!);
       if (existing != null && existing.id != medication.id) {
-        throw StateError('Un autre médicament utilise ce code CIP: ${existing.name}');
+        throw StateError(
+          'Un autre médicament utilise ce code CIP: ${existing.name}',
+        );
       }
     }
 

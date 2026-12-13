@@ -1,33 +1,57 @@
 import 'package:flutter/material.dart';
 
-class MedicationForm {
-  final Map<String, dynamic> config;
-  MedicationForm(this.config);
-}
-
+/// Formulaire de configuration d'une fréquence de prise.
+/// UI uniquement : affiche et édite la configuration passée par le wizard.
 class FrequencyConfigForm extends StatelessWidget {
-  final MedicationForm config;
-  final ValueChanged<MedicationForm> onConfigUpdate;
-
   const FrequencyConfigForm({
     super.key,
+    required this.type,
     required this.config,
     required this.onConfigUpdate,
   });
 
+  /// Type de fréquence (Heures fixes, Intervalle, PRN, ...).
+  final String type;
+
+  /// Configuration courante (clé/valeur) pour ce type.
+  final Map<String, dynamic> config;
+
+  /// Appelé lorsqu'une valeur de configuration change.
+  final ValueChanged<Map<String, dynamic>> onConfigUpdate;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final entries = config.entries.toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Configuration :'),
-        if (config.config.containsKey('hours'))
-          Text('Heures fixes : ${config.config['hours'] as List<String>}'),
-        if (config.config.containsKey('tolerance_min_before'))
-          Text('Tolérance min avant : ${config.config['tolerance_min_before']} min'),
-        if (config.config.containsKey('tolerance_min_after'))
-          Text('Tolérance min après : ${config.config['tolerance_min_after']} min'),
-        // Add more fields as needed for other frequency types
+        Text('Configuration : $type', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (entries.isEmpty)
+          Text(
+            'Aucun paramètre pour ce type.',
+            style: theme.textTheme.bodySmall,
+          )
+        else
+          ...entries.map(
+            (entry) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(entry.key, style: theme.textTheme.bodyMedium),
+                  Text(
+                    '${entry.value}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

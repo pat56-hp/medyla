@@ -1,136 +1,100 @@
-import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:medyla/presentation/screens/calendar/calendar_screen.dart';
+import 'package:medyla/presentation/screens/dev/ui_kit_screen.dart';
+import 'package:medyla/presentation/screens/home/home_screen.dart';
+import 'package:medyla/presentation/screens/medication/add_medication_wizard.dart';
+import 'package:medyla/presentation/screens/profile/profile_screen.dart';
+import 'package:medyla/presentation/screens/treatments/treatments_list_screen.dart';
+import 'package:medyla/presentation/widgets/navigation/bottom_dock.dart';
 
+/// Routes de l'application.
+///
+/// - Shell à 3 onglets : Accueil, Traitements, Profil.
+/// - Le calendrier n'est PAS un onglet : il s'ouvre en plein écran depuis
+///   la ligne de jours de l'accueil.
+/// - Le bouton « + » du dock ouvre le wizard d'ajout de traitement.
 class AppRouter {
+  static const String home = '/today';
+  static const String treatments = '/treatments';
+  static const String profile = '/profile';
+  static const String calendar = '/calendar';
+  static const String addMedication = '/medication/add';
+  static const String uiKit = '/ui-kit';
+
   static final GoRouter router = GoRouter(
-    initialLocation: '/today',
+    initialLocation: home,
     routes: [
       ShellRoute(
-        builder: (context, state, child) => _ScaffoldWithNavBar(child: child),
+        builder: (context, state, child) => AppShell(child: child),
         routes: [
           GoRoute(
-            path: '/today',
-            name: 'today',
-            builder: (context, state) => const TodayScreen(),
+            path: home,
+            name: 'home',
+            builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
-            path: '/treatments',
+            path: treatments,
             name: 'treatments',
-            builder: (context, state) => const TreatmentsScreen(),
+            builder: (context, state) => const TreatmentsListScreen(),
           ),
           GoRoute(
-            path: '/calendar',
-            name: 'calendar',
-            builder: (context, state) => const CalendarScreen(),
-          ),
-          GoRoute(
-            path: '/profile',
+            path: profile,
             name: 'profile',
             builder: (context, state) => const ProfileScreen(),
           ),
         ],
       ),
       GoRoute(
-        path: '/settings',
-        name: 'settings',
-        builder: (context, state) => const SettingsScreen(),
+        path: calendar,
+        name: 'calendar',
+        builder: (context, state) => const CalendarScreen(),
+      ),
+      GoRoute(
+        path: addMedication,
+        name: 'addMedication',
+        builder: (context, state) => const AddMedicationWizard(),
+      ),
+      GoRoute(
+        path: uiKit,
+        name: 'uiKit',
+        builder: (context, state) => const UiKitScreen(),
       ),
     ],
   );
 }
 
-class _ScaffoldWithNavBar extends StatelessWidget {
-  const _ScaffoldWithNavBar({required this.child});
+/// Coquille commune : contenu + dock de navigation bas.
+class AppShell extends StatelessWidget {
+  const AppShell({required this.child, super.key});
 
   final Widget child;
+
+  static const List<String> _tabRoutes = [
+    AppRouter.home,
+    AppRouter.treatments,
+    AppRouter.profile,
+  ];
+
+  int _indexFor(String location) {
+    if (location.startsWith(AppRouter.treatments)) return 1;
+    if (location.startsWith(AppRouter.profile)) return 2;
+    return 0;
+  }
 
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.toString();
-    int index = 0;
-    if (location.startsWith('/treatments')) index = 1;
-    else if (location.startsWith('/calendar')) index = 2;
-    else if (location.startsWith('/profile')) index = 3;
+    final index = _indexFor(location);
 
     return Scaffold(
+      extendBody: true,
       body: child,
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: BottomDock(
         selectedIndex: index,
-        onDestinationSelected: (i) {
-          switch (i) {
-            case 0:
-              context.go('/today');
-              break;
-            case 1:
-              context.go('/treatments');
-              break;
-            case 2:
-              context.go('/calendar');
-              break;
-            case 3:
-              context.go('/profile');
-              break;
-          }
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.today_outlined),
-            selectedIcon: Icon(Icons.today),
-            label: 'Aujourd\'hui',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.medication_outlined),
-            selectedIcon: Icon(Icons.medication),
-            label: 'Traitements',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
-            label: 'Calendrier',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
+        onTabSelected: (i) => context.go(_tabRoutes[i]),
+        onAddPressed: () => context.push(AppRouter.addMedication),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.go('/medication/add'),
-        child: const Icon(Icons.add),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
   }
-}
-
-// Placeholder screens - to be implemented in presentation/screens/
-class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Center(child: Text('Aujourd\'hui'));
-}
-
-class TreatmentsScreen extends StatelessWidget {
-  const TreatmentsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Center(child: Text('Traitements'));
-}
-
-class CalendarScreen extends StatelessWidget {
-  const CalendarScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Center(child: Text('Calendrier'));
-}
-
-class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Center(child: Text('Profil'));
-}
-
-class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
-  @override
-  Widget build(BuildContext context) => const Center(child: Text('Réglages'));
 }

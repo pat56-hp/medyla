@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:medyla/domain/entities/medication.dart';
-import 'package:medyla/presentation/widgets/medication/frequency_config_form.dart' as freq_form;
-import 'package:medyla/presentation/widgets/medication/dosage_form.dart';
+import 'package:medyla/presentation/widgets/medication/frequency_config_form.dart';
 
 class AddMedicationWizard extends StatefulWidget {
   const AddMedicationWizard({super.key});
@@ -17,7 +16,7 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
     'DosageForme',
     'Frequence',
     'DatesInstructions',
-    'Resume'
+    'Resume',
   ];
   final TextEditingController _searchQuery = TextEditingController();
   Medication? _selectedMedication;
@@ -31,41 +30,41 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
     'Fenetres',
     'Jours precis',
     'Cycle',
-    'PRN'
+    'PRN',
   ];
-  final Map<String, dynamic> _frequencyConfig = {
+  final Map<String, Map<String, dynamic>> _frequencyConfig = {
     'Heures fixes': {
       'hours': <String>[],
       'tolerance_min_before': 30,
-      'tolerance_min_after': 60
+      'tolerance_min_after': 60,
     },
     'Intervalle': {
       'hours': 8,
       'tolerance_min_before': 0,
-      'tolerance_min_after': 0
+      'tolerance_min_after': 0,
     },
     'Fenetres': {
       'windows': <String>['matin', 'soir'],
       'tolerance_min_before': 15,
-      'tolerance_min_after': 15
+      'tolerance_min_after': 15,
     },
     'Jours precis': {
       'days': <int>[1, 3, 5],
       'tolerance_min_before': 0,
-      'tolerance_min_after': 0
+      'tolerance_min_after': 0,
     },
     'Cycle': {
       'on_days': 21,
       'off_days': 7,
       'tolerance_min_before': 0,
-      'tolerance_min_after': 0
+      'tolerance_min_after': 0,
     },
     'PRN': {
       'max_per_day': 3,
       'min_interval_hours': 8,
       'tolerance_min_before': 0,
-      'tolerance_min_after': 0
-    }
+      'tolerance_min_after': 0,
+    },
   };
 
   void _nextStep() {
@@ -82,13 +81,15 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
 
   Widget _buildFrequencySummary() {
     if (_selectedFrequencyType == null) return const SizedBox.shrink();
-    final config = _frequencyConfig[_selectedFrequencyType!];
+    final config = _frequencyConfig[_selectedFrequencyType!] ?? const {};
     if (_selectedFrequencyType == 'PRN') {
       return Text(
-          'Max ${config['max_per_day']} par jour, min ${config['min_interval_hours']}h entreprises');
+        'Max ${config['max_per_day']} par jour, min ${config['min_interval_hours']}h entreprises',
+      );
     } else {
       return Text(
-          'Tolerance : ${config['tolerance_min_before']} min avant, ${config['tolerance_min_after']} min apres');
+        'Tolerance : ${config['tolerance_min_before']} min avant, ${config['tolerance_min_after']} min apres',
+      );
     }
   }
 
@@ -107,20 +108,22 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
               child: _currentStep == 0
                   ? _searchStep()
                   : _currentStep == 1
-                      ? _dosageFormStep()
-                      : _currentStep == 2
-                          ? _frequencyStep()
-                          : _currentStep == 3
-                              ? _datesInstructionsStep()
-                              : _resumeStep(),
+                  ? _dosageFormStep()
+                  : _currentStep == 2
+                  ? _frequencyStep()
+                  : _currentStep == 3
+                  ? _datesInstructionsStep()
+                  : _resumeStep(),
             ),
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('Etape ${_currentStep + 1} / ${_steps.length}',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                'Etape ${_currentStep + 1} / ${_steps.length}',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(width: 16),
               ElevatedButton(
                 onPressed: _currentStep == 0 ? null : _prevStep,
@@ -165,9 +168,14 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
           ),
         ),
         const SizedBox(height: 16),
-        const Text('ou',
-            style: TextStyle(
-                fontSize: 14, color: Color(0xFF888888), fontStyle: FontStyle.italic)),
+        const Text(
+          'ou',
+          style: TextStyle(
+            fontSize: 14,
+            color: Color(0xFF888888),
+            fontStyle: FontStyle.italic,
+          ),
+        ),
         const SizedBox(height: 8),
         ElevatedButton(
           onPressed: () {
@@ -202,8 +210,10 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Nom: ${_selectedMedication!.name}',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                    'Nom: ${_selectedMedication!.name}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   Text('DC: ${_selectedMedication!.dci}'),
                   Text('Dosage: ${_selectedMedication!.dosage}'),
                   Text('Forme: ${_selectedMedication!.form.label}'),
@@ -224,10 +234,14 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
         const SizedBox(height: 12),
         DropdownButtonFormField<MedicationForm>(
           value: _selectedDosageForm,
-          items: MedicationForm.values.map((form) => DropdownMenuItem(
-            value: form,
-            child: Text(form.label),
-          )).toList(),
+          items: MedicationForm.values
+              .map(
+                (form) => DropdownMenuItem(
+                  value: form,
+                  child: Text(form.label),
+                ),
+              )
+              .toList(),
           onChanged: (value) => setState(() => _selectedDosageForm = value),
           decoration: InputDecoration(
             labelText: 'Forme',
@@ -239,19 +253,24 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           value: _selectedDosage,
-          items: [
-            '500mg',
-            '1000mg',
-            '250mg',
-            '200mg',
-            '1g',
-            '5ml',
-            '10ml',
-            'Autre'
-          ].map((dose) => DropdownMenuItem(
-            value: dose,
-            child: Text(dose),
-          )).toList(),
+          items:
+              [
+                    '500mg',
+                    '1000mg',
+                    '250mg',
+                    '200mg',
+                    '1g',
+                    '5ml',
+                    '10ml',
+                    'Autre',
+                  ]
+                  .map(
+                    (dose) => DropdownMenuItem(
+                      value: dose,
+                      child: Text(dose),
+                    ),
+                  )
+                  .toList(),
           onChanged: (value) => setState(() => _selectedDosage = value),
           decoration: InputDecoration(
             labelText: 'Dosage',
@@ -272,10 +291,9 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           value: _selectedFrequencyType,
-          items: _frequencyTypes.map((type) => DropdownMenuItem(
-            value: type,
-            child: Text(type)
-          )).toList(),
+          items: _frequencyTypes
+              .map((type) => DropdownMenuItem(value: type, child: Text(type)))
+              .toList(),
           onChanged: (value) {
             setState(() {
               _selectedFrequencyType = value;
@@ -293,8 +311,9 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
           FrequencyConfigForm(
             type: _selectedFrequencyType!,
             config: _frequencyConfig[_selectedFrequencyType]!,
-            onConfigUpdate: (config) =>
-                setState(() => _frequencyConfig[_selectedFrequencyType!] = config),
+            onConfigUpdate: (config) => setState(
+              () => _frequencyConfig[_selectedFrequencyType!] = config,
+            ),
           ),
       ],
     );
@@ -306,16 +325,24 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
       children: [
         const Text('Dates et instructions', style: TextStyle(fontSize: 18)),
         const SizedBox(height: 12),
-        Text('Durée de traitement : 30 jours',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(
+          'Durée de traitement : 30 jours',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
-        Text('Instructions :',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        Text('Prendre $_selectedDosage $_selectedDosageForm a chaque jour',
-            style: const TextStyle(fontSize: 14)),
+        Text(
+          'Instructions :',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        Text(
+          'Prendre $_selectedDosage $_selectedDosageForm a chaque jour',
+          style: const TextStyle(fontSize: 14),
+        ),
         const SizedBox(height: 24),
-        Text('Effet du medicament (1-5) :',
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(
+          'Effet du medicament (1-5) :',
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(5, (index) {
@@ -367,15 +394,21 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Nom: ${_selectedMedication!.name}',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  'Nom: ${_selectedMedication!.name}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text('DC: ${_selectedMedication!.dci}'),
-                Text('Dosage: $_selectedDosage',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  'Dosage: $_selectedDosage',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 Text('Forme: ${_selectedDosageForm?.label}'),
                 Text('Voie: ${_selectedRoute?.label}'),
-                Text('Frequence: $_selectedFrequencyType',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  'Frequence: $_selectedFrequencyType',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 _buildFrequencySummary(),
               ],
             ),
@@ -384,17 +417,6 @@ class _AddMedicationWizardState extends State<AddMedicationWizard> {
         const SizedBox(height: 24),
         ElevatedButton(
           onPressed: () {
-            final newMedication = Medication(
-              id: '',
-              name: _selectedMedication!.name,
-              dci: _selectedMedication!.dci,
-              dosage: _selectedDosage!,
-              form: _selectedDosageForm!,
-              route: _selectedRoute ?? AdministrationRoute.oral,
-              createdAt: DateTime.now(),
-              updatedAt: DateTime.now(),
-            );
-
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Medicament ajoute avec succes !')),
             );

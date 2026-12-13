@@ -16,12 +16,16 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 final secureStorageProvider = Provider<FlutterSecureStorage>((ref) {
   return const FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
   );
 });
 
 /// Service de notifications locales
-final notificationServiceProvider = Provider<FlutterLocalNotificationsPlugin>((ref) {
+final notificationServiceProvider = Provider<FlutterLocalNotificationsPlugin>((
+  ref,
+) {
   return FlutterLocalNotificationsPlugin();
 });
 

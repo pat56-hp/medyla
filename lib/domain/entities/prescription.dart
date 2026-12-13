@@ -28,7 +28,7 @@ enum PrescriptionPriority {
 
 /// Fenêtre de prise (tolérance avant/après l'heure programmée)
 @freezed
-class DoseWindow with _$DoseWindow {
+abstract class DoseWindow with _$DoseWindow {
   const factory DoseWindow({
     @Default(30) int beforeMinutes,
     @Default(60) int afterMinutes,

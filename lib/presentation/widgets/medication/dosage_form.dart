@@ -21,19 +21,24 @@ class DosageForm extends StatelessWidget {
       children: [
         DropdownButtonFormField<String>(
           value: initialDosage,
-          items: [
-            '500mg',
-            '1000mg',
-            '250mg',
-            '200mg',
-            '1g',
-            '5ml',
-            '10ml',
-            'Autre'
-          ].map((dose) => DropdownMenuItem(
-            value: dose,
-            child: Text(dose),
-          )).toList(),
+          items:
+              [
+                    '500mg',
+                    '1000mg',
+                    '250mg',
+                    '200mg',
+                    '1g',
+                    '5ml',
+                    '10ml',
+                    'Autre',
+                  ]
+                  .map(
+                    (dose) => DropdownMenuItem(
+                      value: dose,
+                      child: Text(dose),
+                    ),
+                  )
+                  .toList(),
           onChanged: onDosageChanged,
           decoration: InputDecoration(
             labelText: 'Dosage',
@@ -45,18 +50,23 @@ class DosageForm extends StatelessWidget {
         const SizedBox(height: 16),
         DropdownButtonFormField<String>(
           value: initialForm,
-          items: [
-            'Comprimé',
-            'Gélule',
-            'Liquide',
-            'Pommade',
-            'Patch',
-            'Inhalation',
-            'Autre'
-          ].map((form) => DropdownMenuItem(
-            value: form,
-            child: Text(form),
-          )).toList(),
+          items:
+              [
+                    'Comprimé',
+                    'Gélule',
+                    'Liquide',
+                    'Pommade',
+                    'Patch',
+                    'Inhalation',
+                    'Autre',
+                  ]
+                  .map(
+                    (form) => DropdownMenuItem(
+                      value: form,
+                      child: Text(form),
+                    ),
+                  )
+                  .toList(),
           onChanged: onFormChanged,
           decoration: InputDecoration(
             labelText: 'Forme',

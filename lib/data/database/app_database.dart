@@ -27,7 +27,8 @@ class Medications extends Table {
   TextColumn get cipCode => text().nullable()();
   TextColumn get atcCode => text().nullable()();
   TextColumn get manufacturer => text().nullable()();
-  BoolColumn get isPrescriptionOnly => boolean().withDefault(const Constant(false))();
+  BoolColumn get isPrescriptionOnly =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
@@ -45,22 +46,28 @@ class Prescriptions extends Table {
   TextColumn get medicationDci => text().nullable()();
   TextColumn get medicationDosage => text()();
   TextColumn get medicationForm => text()();
-  TextColumn get medicationRoute => text().withDefault(const Constant('oral'))();
+  TextColumn get medicationRoute =>
+      text().withDefault(const Constant('oral'))();
   // Posologie
   RealColumn get doseQuantity => real()();
   TextColumn get doseUnit => text()();
   // Fréquence (JSON)
-  TextColumn get frequencyType => text()(); // fixed_hours, interval, windows, specific_days, cycle, prn
+  TextColumn get frequencyType =>
+      text()(); // fixed_hours, interval, windows, specific_days, cycle, prn
   TextColumn get frequencyConfig => text()(); // JSON selon type
   // Fenêtre de prise
-  IntColumn get windowBeforeMinutes => integer().withDefault(const Constant(30))();
-  IntColumn get windowAfterMinutes => integer().withDefault(const Constant(60))();
+  IntColumn get windowBeforeMinutes =>
+      integer().withDefault(const Constant(30))();
+  IntColumn get windowAfterMinutes =>
+      integer().withDefault(const Constant(60))();
   // Dates
   IntColumn get startDate => integer()();
   IntColumn get endDate => integer().nullable()();
   // Instructions
   TextColumn get instructions => text().nullable()();
-  IntColumn get priority => integer().withDefault(const Constant(1))(); // 1=normal, 2=important, 3=critique
+  IntColumn get priority => integer().withDefault(
+    const Constant(1),
+  )(); // 1=normal, 2=important, 3=critique
   // Métadonnées
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
   IntColumn get createdAt => integer()();
@@ -76,13 +83,16 @@ class DoseSchedules extends Table {
   TextColumn get prescriptionId => text()();
   IntColumn get scheduledAt => integer()();
   // Statut
-  TextColumn get status => text().withDefault(const Constant('pending'))(); // pending, taken, missed, skipped, snoozed, partial
+  TextColumn get status => text().withDefault(
+    const Constant('pending'),
+  )(); // pending, taken, missed, skipped, snoozed, partial
   // Quantité réelle (pour partial)
   RealColumn get actualQuantity => real().nullable()();
   TextColumn get actualUnit => text().nullable()();
   // Métadonnées prise
   IntColumn get takenAt => integer().nullable()();
-  TextColumn get source => text().nullable()(); // notification, manual, imported
+  TextColumn get source =>
+      text().nullable()(); // notification, manual, imported
   TextColumn get note => text().nullable()();
   IntColumn get effectRating => integer().nullable()(); // 1-5
   RealColumn get latitude => real().nullable()();
@@ -90,7 +100,8 @@ class DoseSchedules extends Table {
   // Notifications programmées (JSON array)
   TextColumn get notificationIds => text().nullable()();
   // Récurrence
-  BoolColumn get isRecurringInstance => boolean().withDefault(const Constant(false))();
+  BoolColumn get isRecurringInstance =>
+      boolean().withDefault(const Constant(false))();
   TextColumn get recurrenceRule => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
@@ -131,7 +142,8 @@ class Profiles extends Table {
   IntColumn get birthDate => integer().nullable()();
   RealColumn get weightKg => real().nullable()();
   RealColumn get heightCm => real().nullable()();
-  TextColumn get gender => text().nullable()(); // male, female, other, prefer_not_to_say
+  TextColumn get gender =>
+      text().nullable()(); // male, female, other, prefer_not_to_say
   // Préférences
   TextColumn get themeMode => text().withDefault(const Constant('system'))();
   TextColumn get languageCode => text().withDefault(const Constant('fr'))();
@@ -162,14 +174,16 @@ class Settings extends Table {
 // DATABASE CLASS
 // ============================================
 
-@DriftDatabase(tables: [
-  Medications,
-  Prescriptions,
-  DoseSchedules,
-  DoseLogs,
-  Profiles,
-  Settings,
-])
+@DriftDatabase(
+  tables: [
+    Medications,
+    Prescriptions,
+    DoseSchedules,
+    DoseLogs,
+    Profiles,
+    Settings,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase._() : super(_openConnection());
 
@@ -192,15 +206,17 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> _createDefaultProfile() async {
     final now = DateTime.now().millisecondsSinceEpoch;
-    await into(profiles).insert(ProfilesCompanion.insert(
-      id: 'self',
-      name: 'Moi',
-      themeMode: const Value('system'),
-      languageCode: const Value('fr'),
-      isActive: const Value(true),
-      createdAt: now,
-      updatedAt: now,
-    ));
+    await into(profiles).insert(
+      ProfilesCompanion.insert(
+        id: 'self',
+        name: 'Moi',
+        themeMode: const Value('system'),
+        languageCode: const Value('fr'),
+        isActive: const Value(true),
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
   }
 
   @override

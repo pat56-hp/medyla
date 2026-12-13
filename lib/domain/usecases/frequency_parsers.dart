@@ -10,14 +10,14 @@ sealed class ParseResult<T> {
   const ParseResult();
 
   T? get value => switch (this) {
-        ParseSuccess(value: final v) => v,
-        ParseFailure() => null,
-      };
+    ParseSuccess(value: final v) => v,
+    ParseFailure() => null,
+  };
 
   String? get error => switch (this) {
-        ParseFailure(error: final e) => e,
-        ParseSuccess() => null,
-      };
+    ParseFailure(error: final e) => e,
+    ParseSuccess() => null,
+  };
 
   bool get isSuccess => this is ParseSuccess<T>;
   bool get isFailure => this is ParseFailure<T>;
@@ -58,7 +58,11 @@ ParseResult<TimeOfDay> parseTimeOfDay(String input) {
 
 /// Parse une liste de temps "HH:MM, HH:MM, ..."
 ParseResult<List<TimeOfDay>> parseTimeList(String input) {
-  final parts = input.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+  final parts = input
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
 
   if (parts.isEmpty) {
     return const ParseFailure('Au moins un horaire requis');
@@ -92,7 +96,9 @@ ParseResult<TimeWindow> parseTimeWindow(String input) {
   final match = regex.firstMatch(trimmed);
 
   if (match == null) {
-    return const ParseFailure('Format invalide. Utilisez HH:MM-HH:MM (ex: 08:00-10:00)');
+    return const ParseFailure(
+      'Format invalide. Utilisez HH:MM-HH:MM (ex: 08:00-10:00)',
+    );
   }
 
   final startParse = parseTimeOfDay(match.group(1)!);
@@ -117,7 +123,11 @@ ParseResult<TimeWindow> parseTimeWindow(String input) {
 
 /// Parse une liste de fenêtres "HH:MM-HH:MM, HH:MM-HH:MM, ..."
 ParseResult<List<TimeWindow>> parseTimeWindowList(String input) {
-  final parts = input.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+  final parts = input
+      .split(',')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty)
+      .toList();
 
   if (parts.isEmpty) {
     return const ParseFailure('Au moins une fenêtre requise');
@@ -148,16 +158,34 @@ ParseResult<List<TimeWindow>> parseTimeWindowList(String input) {
 /// Parse jours "1,3,5" ou "lundi,mercredi,vendredi" (1=Lundi...7=Dimanche)
 ParseResult<List<int>> parseDays(String input) {
   final dayNames = {
-    'lundi': 1, 'lu': 1, 'mon': 1,
-    'mardi': 2, 'ma': 2, 'tue': 2,
-    'mercredi': 3, 'me': 3, 'wed': 3,
-    'jeudi': 4, 'je': 4, 'thu': 4,
-    'vendredi': 5, 've': 5, 'fri': 5,
-    'samedi': 6, 'sa': 6, 'sat': 6,
-    'dimanche': 7, 'di': 7, 'sun': 7,
+    'lundi': 1,
+    'lu': 1,
+    'mon': 1,
+    'mardi': 2,
+    'ma': 2,
+    'tue': 2,
+    'mercredi': 3,
+    'me': 3,
+    'wed': 3,
+    'jeudi': 4,
+    'je': 4,
+    'thu': 4,
+    'vendredi': 5,
+    've': 5,
+    'fri': 5,
+    'samedi': 6,
+    'sa': 6,
+    'sat': 6,
+    'dimanche': 7,
+    'di': 7,
+    'sun': 7,
   };
 
-  final parts = input.split(',').map((s) => s.trim().toLowerCase()).where((s) => s.isNotEmpty).toList();
+  final parts = input
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .where((s) => s.isNotEmpty)
+      .toList();
 
   if (parts.isEmpty) {
     return const ParseFailure('Au moins un jour requis');
@@ -177,7 +205,12 @@ ParseResult<List<int>> parseDays(String input) {
 
 /// Parse intervalle "6h", "6 heures", "6"
 ParseResult<int> parseIntervalHours(String input) {
-  final trimmed = input.trim().toLowerCase().replaceAll('heures', 'h').replaceAll('heure', 'h').replaceAll('h', '');
+  final trimmed = input
+      .trim()
+      .toLowerCase()
+      .replaceAll('heures', 'h')
+      .replaceAll('heure', 'h')
+      .replaceAll('h', '');
   final value = int.tryParse(trimmed);
 
   if (value == null || value <= 0) {
@@ -187,7 +220,9 @@ ParseResult<int> parseIntervalHours(String input) {
     return const ParseFailure('Intervalle max 24h');
   }
   if (24 % value != 0) {
-    return const ParseFailure('L\'intervalle doit diviser 24h (1,2,3,4,6,8,12,24)');
+    return const ParseFailure(
+      'L\'intervalle doit diviser 24h (1,2,3,4,6,8,12,24)',
+    );
   }
 
   return ParseSuccess(value);
@@ -200,7 +235,9 @@ ParseResult<(int onDays, int offDays)> parseCycle(String input) {
   final match = regex.firstMatch(trimmed);
 
   if (match == null) {
-    return const ParseFailure('Format invalide. Utilisez "3/4" pour 3j on / 4j off');
+    return const ParseFailure(
+      'Format invalide. Utilisez "3/4" pour 3j on / 4j off',
+    );
   }
 
   final onDays = int.tryParse(match.group(1)!) ?? 0;
@@ -225,7 +262,9 @@ ParseResult<(int maxPerDay, int minIntervalHours)> parsePrn(String input) {
   int? minInterval;
 
   // Chercher max par jour
-  final maxRegex = RegExp(r'(?:max\s*)?(\d+)\s*(?:/jour|par\s*jour|par\s*journée)');
+  final maxRegex = RegExp(
+    r'(?:max\s*)?(\d+)\s*(?:/jour|par\s*jour|par\s*journée)',
+  );
   final maxMatch = maxRegex.firstMatch(trimmed);
   if (maxMatch != null) {
     maxPerDay = int.tryParse(maxMatch.group(1)!);
@@ -239,7 +278,9 @@ ParseResult<(int maxPerDay, int minIntervalHours)> parsePrn(String input) {
   }
 
   if (maxPerDay == null || minInterval == null) {
-    return const ParseFailure('Format invalide. Ex: "4/jour 4h" ou "max 4 par jour min 4h"');
+    return const ParseFailure(
+      'Format invalide. Ex: "4/jour 4h" ou "max 4 par jour min 4h"',
+    );
   }
 
   if (maxPerDay <= 0 || maxPerDay > 24) {
@@ -249,7 +290,9 @@ ParseResult<(int maxPerDay, int minIntervalHours)> parsePrn(String input) {
     return const ParseFailure('Intervalle min invalide (1-24h)');
   }
   if (minInterval * maxPerDay > 24) {
-    return ParseFailure('Impossible: $maxPerDay prises x ${minInterval}h > 24h');
+    return ParseFailure(
+      'Impossible: $maxPerDay prises x ${minInterval}h > 24h',
+    );
   }
 
   return ParseSuccess((maxPerDay, minInterval));
@@ -258,39 +301,48 @@ ParseResult<(int maxPerDay, int minIntervalHours)> parsePrn(String input) {
 /// Valide une FrequencyConfig complète
 ParseResult<FrequencyConfig> validateFrequencyConfig(FrequencyConfig config) {
   return switch (config) {
-    FixedHours(times: final times) => times.isEmpty
-        ? const ParseFailure('Au moins un horaire requis pour heures fixes')
-        : ParseSuccess(config),
-    Interval(intervalHours: final hours) => hours <= 0 || hours > 24 || 24 % hours != 0
-        ? const ParseFailure('Intervalle invalide (doit diviser 24h: 1,2,3,4,6,8,12,24)')
-        : ParseSuccess(config),
-    Windows(windows: final windows) => windows.isEmpty
-        ? const ParseFailure('Au moins une fenêtre requise')
-        : windows.any((w) => w.start.toMinutes() >= w.end.toMinutes())
-            ? const ParseFailure('Fenêtres invalides (fin après début)')
-            : _checkOverlapping(windows)
-                ? const ParseFailure('Fenêtres ne doivent pas se chevaucher')
-                : ParseSuccess(config),
-    SpecificDays(days: final days) => days.isEmpty
-        ? const ParseFailure('Au moins un jour requis')
-        : days.any((d) => d < 1 || d > 7)
-            ? const ParseFailure('Jours invalides (1-7)')
-            : ParseSuccess(config),
-    Cycle(onDays: final on, offDays: final off) => on <= 0 || off <= 0
-        ? const ParseFailure('Jours on/off doivent être > 0')
-        : ParseSuccess(config),
-    Prn(maxPerDay: final max, minIntervalHours: final min) => max <= 0 || max > 24
-        ? const ParseFailure('Max par jour invalide (1-24)')
-        : min <= 0 || min > 24
-            ? const ParseFailure('Intervalle min invalide (1-24h)')
-            : max * min > 24
-                ? ParseFailure('Impossible: $max prises x ${min}h > 24h')
-                : ParseSuccess(config),
+    FixedHours(times: final times) =>
+      times.isEmpty
+          ? const ParseFailure('Au moins un horaire requis pour heures fixes')
+          : ParseSuccess(config),
+    Interval(intervalHours: final hours) =>
+      hours <= 0 || hours > 24 || 24 % hours != 0
+          ? const ParseFailure(
+              'Intervalle invalide (doit diviser 24h: 1,2,3,4,6,8,12,24)',
+            )
+          : ParseSuccess(config),
+    Windows(windows: final windows) =>
+      windows.isEmpty
+          ? const ParseFailure('Au moins une fenêtre requise')
+          : windows.any((w) => w.start.toMinutes() >= w.end.toMinutes())
+          ? const ParseFailure('Fenêtres invalides (fin après début)')
+          : _checkOverlapping(windows)
+          ? const ParseFailure('Fenêtres ne doivent pas se chevaucher')
+          : ParseSuccess(config),
+    SpecificDays(days: final days) =>
+      days.isEmpty
+          ? const ParseFailure('Au moins un jour requis')
+          : days.any((d) => d < 1 || d > 7)
+          ? const ParseFailure('Jours invalides (1-7)')
+          : ParseSuccess(config),
+    Cycle(onDays: final on, offDays: final off) =>
+      on <= 0 || off <= 0
+          ? const ParseFailure('Jours on/off doivent être > 0')
+          : ParseSuccess(config),
+    Prn(maxPerDay: final max, minIntervalHours: final min) =>
+      max <= 0 || max > 24
+          ? const ParseFailure('Max par jour invalide (1-24)')
+          : min <= 0 || min > 24
+          ? const ParseFailure('Intervalle min invalide (1-24h)')
+          : max * min > 24
+          ? ParseFailure('Impossible: $max prises x ${min}h > 24h')
+          : ParseSuccess(config),
   };
 }
 
 bool _checkOverlapping(List<TimeWindow> windows) {
-  final sorted = windows.toList()..sort((a, b) => a.start.toMinutes().compareTo(b.start.toMinutes()));
+  final sorted = windows.toList()
+    ..sort((a, b) => a.start.toMinutes().compareTo(b.start.toMinutes()));
   for (var i = 1; i < sorted.length; i++) {
     if (sorted[i - 1].end.toMinutes() > sorted[i].start.toMinutes()) {
       return true;
@@ -302,24 +354,28 @@ bool _checkOverlapping(List<TimeWindow> windows) {
 /// Description lisible d'une FrequencyConfig (pour UI)
 String describeFrequencyConfig(FrequencyConfig config, {String locale = 'fr'}) {
   return switch (config) {
-    FixedHours(times: final times) => locale == 'fr'
-        ? 'Heures fixes: ${times.map((t) => _formatTime(t, locale)).join(', ')}'
-        : 'Fixed hours: ${times.map((t) => _formatTime(t, locale)).join(', ')}',
-    Interval(intervalHours: final h) => locale == 'fr'
-        ? 'Toutes les ${h}h'
-        : 'Every ${h}h',
-    Windows(windows: final windows) => locale == 'fr'
-        ? 'Fenêtres: ${windows.map((w) => '${_formatTime(w.start, locale)}-${_formatTime(w.end, locale)}').join(', ')}'
-        : 'Windows: ${windows.map((w) => '${_formatTime(w.start, locale)}-${_formatTime(w.end, locale)}').join(', ')}',
-    SpecificDays(days: final days) => locale == 'fr'
-        ? 'Jours: ${days.map((d) => _dayName(d, locale)).join(', ')}'
-        : 'Days: ${days.map((d) => _dayName(d, locale)).join(', ')}',
-    Cycle(onDays: final on, offDays: final off) => locale == 'fr'
-        ? '$on jours prise / $off jours arrêt'
-        : '$on days on / $off days off',
-    Prn(maxPerDay: final max, minIntervalHours: final min) => locale == 'fr'
-        ? 'Au besoin: max $max/jour, min ${min}h d\'intervalle'
-        : 'PRN: max $max/day, min ${min}h interval',
+    FixedHours(times: final times) =>
+      locale == 'fr'
+          ? 'Heures fixes: ${times.map((t) => _formatTime(t, locale)).join(', ')}'
+          : 'Fixed hours: ${times.map((t) => _formatTime(t, locale)).join(', ')}',
+    Interval(intervalHours: final h) =>
+      locale == 'fr' ? 'Toutes les ${h}h' : 'Every ${h}h',
+    Windows(windows: final windows) =>
+      locale == 'fr'
+          ? 'Fenêtres: ${windows.map((w) => '${_formatTime(w.start, locale)}-${_formatTime(w.end, locale)}').join(', ')}'
+          : 'Windows: ${windows.map((w) => '${_formatTime(w.start, locale)}-${_formatTime(w.end, locale)}').join(', ')}',
+    SpecificDays(days: final days) =>
+      locale == 'fr'
+          ? 'Jours: ${days.map((d) => _dayName(d, locale)).join(', ')}'
+          : 'Days: ${days.map((d) => _dayName(d, locale)).join(', ')}',
+    Cycle(onDays: final on, offDays: final off) =>
+      locale == 'fr'
+          ? '$on jours prise / $off jours arrêt'
+          : '$on days on / $off days off',
+    Prn(maxPerDay: final max, minIntervalHours: final min) =>
+      locale == 'fr'
+          ? 'Au besoin: max $max/jour, min ${min}h d\'intervalle'
+          : 'PRN: max $max/day, min ${min}h interval',
   };
 }
 
@@ -330,28 +386,64 @@ String _formatTime(TimeOfDay t, String locale) {
 }
 
 String _dayName(int day, String locale) {
-  const fr = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-  const en = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const fr = [
+    '',
+    'Lundi',
+    'Mardi',
+    'Mercredi',
+    'Jeudi',
+    'Vendredi',
+    'Samedi',
+    'Dimanche',
+  ];
+  const en = [
+    '',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+  ];
   return (locale == 'fr' ? fr : en)[day];
 }
 
 /// Crée une FrequencyConfig par défaut selon le type
 FrequencyConfig createDefaultFrequencyConfig(FrequencyType type) {
   return switch (type) {
-    FrequencyType.fixedHours => const FrequencyConfig.fixedHours(times: [
+    FrequencyType.fixedHours => const FrequencyConfig.fixedHours(
+      times: [
         TimeOfDay(hour: 8, minute: 0),
         TimeOfDay(hour: 12, minute: 0),
         TimeOfDay(hour: 18, minute: 0),
         TimeOfDay(hour: 22, minute: 0),
-      ]),
+      ],
+    ),
     FrequencyType.interval => const FrequencyConfig.interval(intervalHours: 6),
-    FrequencyType.windows => const FrequencyConfig.windows(windows: [
-        TimeWindow(start: TimeOfDay(hour: 8, minute: 0), end: TimeOfDay(hour: 10, minute: 0)),
-        TimeWindow(start: TimeOfDay(hour: 14, minute: 0), end: TimeOfDay(hour: 16, minute: 0)),
-        TimeWindow(start: TimeOfDay(hour: 20, minute: 0), end: TimeOfDay(hour: 22, minute: 0)),
-      ]),
-    FrequencyType.specificDays => const FrequencyConfig.specificDays(days: [1, 2, 3, 4, 5]), // Lun-Ven
+    FrequencyType.windows => const FrequencyConfig.windows(
+      windows: [
+        TimeWindow(
+          start: TimeOfDay(hour: 8, minute: 0),
+          end: TimeOfDay(hour: 10, minute: 0),
+        ),
+        TimeWindow(
+          start: TimeOfDay(hour: 14, minute: 0),
+          end: TimeOfDay(hour: 16, minute: 0),
+        ),
+        TimeWindow(
+          start: TimeOfDay(hour: 20, minute: 0),
+          end: TimeOfDay(hour: 22, minute: 0),
+        ),
+      ],
+    ),
+    FrequencyType.specificDays => const FrequencyConfig.specificDays(
+      days: [1, 2, 3, 4, 5],
+    ), // Lun-Ven
     FrequencyType.cycle => const FrequencyConfig.cycle(onDays: 3, offDays: 4),
-    FrequencyType.prn => const FrequencyConfig.prn(maxPerDay: 4, minIntervalHours: 4),
+    FrequencyType.prn => const FrequencyConfig.prn(
+      maxPerDay: 4,
+      minIntervalHours: 4,
+    ),
   };
 }

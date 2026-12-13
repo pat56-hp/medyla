@@ -41,7 +41,9 @@ abstract class DoseRepository {
   Future<DoseSchedule> updateSchedule(DoseSchedule schedule);
 
   /// Mettre à jour statut seulement (optimiste)
-  Future<void> updateScheduleStatus(String id, DoseStatus status, {
+  Future<void> updateScheduleStatus(
+    String id,
+    DoseStatus status, {
     int? takenAt,
     double? actualQuantity,
     String? actualUnit,
@@ -66,26 +68,30 @@ abstract class DoseRepository {
   Future<DoseLog> createLog(DoseLog log);
 
   /// Trouver logs pour une prescription
-  Future<List<DoseLog>> findLogsByPrescription(String prescriptionId, {
+  Future<List<DoseLog>> findLogsByPrescription(
+    String prescriptionId, {
     int limit = 200,
     int offset = 0,
   });
 
   /// Trouver logs pour un profil dans une fenêtre
-  Future<List<DoseLog>> findLogsByProfile(String profileId, {
+  Future<List<DoseLog>> findLogsByProfile(
+    String profileId, {
     required int windowStart,
     required int windowEnd,
     int limit = 500,
   });
 
   /// Compter prises effectives (taken + partial) pour observance
-  Future<int> countTakenByPrescription(String prescriptionId, {
+  Future<int> countTakenByPrescription(
+    String prescriptionId, {
     required int windowStart,
     required int windowEnd,
   });
 
   /// Compter doses programmées pour observance
-  Future<int> countScheduledByPrescription(String prescriptionId, {
+  Future<int> countScheduledByPrescription(
+    String prescriptionId, {
     required int windowStart,
     required int windowEnd,
   });

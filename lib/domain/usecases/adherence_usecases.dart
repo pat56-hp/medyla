@@ -61,8 +61,8 @@ class MarkMissedDosesUseCase {
     int marked = 0;
     for (final schedule in pending) {
       // Si la fenêtre de tolérance est dépassée depuis plus de 24h
-      final missedThreshold = schedule.scheduledAt +
-          const Duration(days: 1).inMilliseconds;
+      final missedThreshold =
+          schedule.scheduledAt + const Duration(days: 1).inMilliseconds;
       if (now > missedThreshold) {
         await _doseRepo.updateScheduleStatus(
           schedule.id,
@@ -109,8 +109,9 @@ class ComputeAdherenceUseCase {
 
     // Dérivés
     final logs = await _doseRepo.findLogsByPrescription(prescriptionId);
-    final inWindow = logs.where((l) =>
-        l.scheduledAt >= windowStartMs && l.scheduledAt <= windowEndMs);
+    final inWindow = logs.where(
+      (l) => l.scheduledAt >= windowStartMs && l.scheduledAt <= windowEndMs,
+    );
 
     int missed = 0, skipped = 0, partial = 0;
     double totalDelay = 0;
@@ -129,12 +130,10 @@ class ComputeAdherenceUseCase {
         case DoseStatus.snoozed:
           break;
       }
-      if (log.takenAt != null && log.scheduledAt != null) {
-        final delay = (log.takenAt - log.scheduledAt) / 60000; // minutes
-        if (delay > 0) {
-          totalDelay += delay;
-          delayCount++;
-        }
+      final delay = (log.takenAt - log.scheduledAt) / 60000; // minutes
+      if (delay > 0) {
+        totalDelay += delay;
+        delayCount++;
       }
     }
 

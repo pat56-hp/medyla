@@ -46,7 +46,8 @@ class OccurrenceConfig {
   const OccurrenceConfig({
     this.maxOccurrences = 500, // Sécurité anti-boucle infinie
     this.includeEndBoundary = true,
-    this.timeZoneOffset = 0, // Minutes offset from UTC (legacy, préférer IANA via tz database)
+    this.timeZoneOffset =
+        0, // Minutes offset from UTC (legacy, préférer IANA via tz database)
   });
 
   final int maxOccurrences;
@@ -80,7 +81,10 @@ List<DoseOccurrence> calculateOccurrences(
   }
 
   // Borner la fenêtre effective aux dates de la prescription
-  final effectiveStart = _max(windowStart, prescription.startDate.millisecondsSinceEpoch);
+  final effectiveStart = _max(
+    windowStart,
+    prescription.startDate.millisecondsSinceEpoch,
+  );
   final prescriptionEnd = prescription.endDate?.millisecondsSinceEpoch;
   final effectiveEnd = _min(
     windowEnd,
@@ -96,53 +100,54 @@ List<DoseOccurrence> calculateOccurrences(
 
   return switch (frequencyConfig) {
     FixedHours(times: final times) => _calculateFixedHours(
-        times,
-        effectiveStart,
-        effectiveEnd,
-        prescription.doseQuantity,
-        prescription.doseUnit,
-        prescription.doseWindow,
-        config,
-      ),
+      times,
+      effectiveStart,
+      effectiveEnd,
+      prescription.doseQuantity,
+      prescription.doseUnit,
+      prescription.doseWindow,
+      config,
+    ),
     Interval(intervalHours: final hours) => _calculateInterval(
-        hours,
-        effectiveStart,
-        effectiveEnd,
-        prescription.doseQuantity,
-        prescription.doseUnit,
-        prescription.doseWindow,
-        config,
-      ),
+      hours,
+      effectiveStart,
+      effectiveEnd,
+      prescription.doseQuantity,
+      prescription.doseUnit,
+      prescription.doseWindow,
+      config,
+    ),
     Windows(windows: final windows) => _calculateWindows(
-        windows,
-        effectiveStart,
-        effectiveEnd,
-        prescription.doseQuantity,
-        prescription.doseUnit,
-        prescription.doseWindow,
-        config,
-      ),
+      windows,
+      effectiveStart,
+      effectiveEnd,
+      prescription.doseQuantity,
+      prescription.doseUnit,
+      prescription.doseWindow,
+      config,
+    ),
     SpecificDays(days: final days) => _calculateSpecificDays(
-        days,
-        effectiveStart,
-        effectiveEnd,
-        prescription.doseQuantity,
-        prescription.doseUnit,
-        prescription.doseWindow,
-        config,
-      ),
+      days,
+      effectiveStart,
+      effectiveEnd,
+      prescription.doseQuantity,
+      prescription.doseUnit,
+      prescription.doseWindow,
+      config,
+    ),
     Cycle(onDays: final onDays, offDays: final offDays) => _calculateCycle(
-        onDays,
-        offDays,
-        effectiveStart,
-        effectiveEnd,
-        prescription.startDate.millisecondsSinceEpoch,
-        prescription.doseQuantity,
-        prescription.doseUnit,
-        prescription.doseWindow,
-        config,
-      ),
-    Prn(maxPerDay: final maxPerDay, minIntervalHours: final minInterval) => _calculatePrn(
+      onDays,
+      offDays,
+      effectiveStart,
+      effectiveEnd,
+      prescription.startDate.millisecondsSinceEpoch,
+      prescription.doseQuantity,
+      prescription.doseUnit,
+      prescription.doseWindow,
+      config,
+    ),
+    Prn(maxPerDay: final maxPerDay, minIntervalHours: final minInterval) =>
+      _calculatePrn(
         maxPerDay,
         minInterval,
         effectiveStart,
@@ -167,14 +172,23 @@ List<DoseOccurrence> _calculateFixedHours(
   if (times.isEmpty) return <DoseOccurrence>[];
 
   final results = <DoseOccurrence>[];
-  final sortedTimes = times.toList()..sort((a, b) => a.toMinutes().compareTo(b.toMinutes()));
+  final sortedTimes = times.toList()
+    ..sort((a, b) => a.toMinutes().compareTo(b.toMinutes()));
 
   // Premier jour à considérer
-  var currentDay = DateTime.fromMillisecondsSinceEpoch(windowStart, isUtc: true);
+  var currentDay = DateTime.fromMillisecondsSinceEpoch(
+    windowStart,
+    isUtc: true,
+  );
   final endDay = DateTime.fromMillisecondsSinceEpoch(windowEnd, isUtc: true);
 
-  while (currentDay.isBefore(endDay) && results.length < config.maxOccurrences) {
-    final dayStart = DateTime.utc(currentDay.year, currentDay.month, currentDay.day);
+  while (currentDay.isBefore(endDay) &&
+      results.length < config.maxOccurrences) {
+    final dayStart = DateTime.utc(
+      currentDay.year,
+      currentDay.month,
+      currentDay.day,
+    );
 
     for (final time in sortedTimes) {
       final scheduledAt = dayStart
@@ -185,13 +199,15 @@ List<DoseOccurrence> _calculateFixedHours(
       if (scheduledAt > windowEnd && !config.includeEndBoundary) continue;
       if (scheduledAt > windowEnd && config.includeEndBoundary) break;
 
-      results.add(DoseOccurrence(
-        scheduledAt: scheduledAt,
-        doseQuantity: doseQuantity,
-        doseUnit: doseUnit,
-        windowStart: scheduledAt - doseWindow.beforeMinutes * 60 * 1000,
-        windowEnd: scheduledAt + doseWindow.afterMinutes * 60 * 1000,
-      ));
+      results.add(
+        DoseOccurrence(
+          scheduledAt: scheduledAt,
+          doseQuantity: doseQuantity,
+          doseUnit: doseUnit,
+          windowStart: scheduledAt - doseWindow.beforeMinutes * 60 * 1000,
+          windowEnd: scheduledAt + doseWindow.afterMinutes * 60 * 1000,
+        ),
+      );
 
       if (results.length >= config.maxOccurrences) break;
     }
@@ -219,7 +235,11 @@ List<DoseOccurrence> _calculateInterval(
 
   // Premier point d'ancrage : minuit UTC du jour de windowStart
   final anchor = DateTime.fromMillisecondsSinceEpoch(windowStart, isUtc: true);
-  final dayStart = DateTime.utc(anchor.year, anchor.month, anchor.day).millisecondsSinceEpoch;
+  final dayStart = DateTime.utc(
+    anchor.year,
+    anchor.month,
+    anchor.day,
+  ).millisecondsSinceEpoch;
 
   // Trouver la première occurrence >= windowStart
   var current = dayStart;
@@ -229,13 +249,15 @@ List<DoseOccurrence> _calculateInterval(
 
   while (current <= windowEnd && results.length < config.maxOccurrences) {
     if (current >= windowStart) {
-      results.add(DoseOccurrence(
-        scheduledAt: current,
-        doseQuantity: doseQuantity,
-        doseUnit: doseUnit,
-        windowStart: current - doseWindow.beforeMinutes * 60 * 1000,
-        windowEnd: current + doseWindow.afterMinutes * 60 * 1000,
-      ));
+      results.add(
+        DoseOccurrence(
+          scheduledAt: current,
+          doseQuantity: doseQuantity,
+          doseUnit: doseUnit,
+          windowStart: current - doseWindow.beforeMinutes * 60 * 1000,
+          windowEnd: current + doseWindow.afterMinutes * 60 * 1000,
+        ),
+      );
     }
     current += intervalMs;
   }
@@ -260,11 +282,19 @@ List<DoseOccurrence> _calculateWindows(
   final sortedWindows = windows.toList()
     ..sort((a, b) => a.start.toMinutes().compareTo(b.start.toMinutes()));
 
-  var currentDay = DateTime.fromMillisecondsSinceEpoch(windowStart, isUtc: true);
+  var currentDay = DateTime.fromMillisecondsSinceEpoch(
+    windowStart,
+    isUtc: true,
+  );
   final endDay = DateTime.fromMillisecondsSinceEpoch(windowEnd, isUtc: true);
 
-  while (currentDay.isBefore(endDay) && results.length < config.maxOccurrences) {
-    final dayStart = DateTime.utc(currentDay.year, currentDay.month, currentDay.day);
+  while (currentDay.isBefore(endDay) &&
+      results.length < config.maxOccurrences) {
+    final dayStart = DateTime.utc(
+      currentDay.year,
+      currentDay.month,
+      currentDay.day,
+    );
 
     for (final window in sortedWindows) {
       final startMinutes = window.start.toMinutes();
@@ -292,13 +322,15 @@ List<DoseOccurrence> _calculateWindows(
           .add(Duration(minutes: endMinutes))
           .millisecondsSinceEpoch;
 
-      results.add(DoseOccurrence(
-        scheduledAt: scheduledAt,
-        doseQuantity: doseQuantity,
-        doseUnit: doseUnit,
-        windowStart: windowStartMs,
-        windowEnd: windowEndMs,
-      ));
+      results.add(
+        DoseOccurrence(
+          scheduledAt: scheduledAt,
+          doseQuantity: doseQuantity,
+          doseUnit: doseUnit,
+          windowStart: windowStartMs,
+          windowEnd: windowEndMs,
+        ),
+      );
 
       if (results.length >= config.maxOccurrences) break;
     }
@@ -331,10 +363,14 @@ List<DoseOccurrence> _calculateSpecificDays(
   const defaultHour = 9;
   const defaultMinute = 0;
 
-  var currentDay = DateTime.fromMillisecondsSinceEpoch(windowStart, isUtc: true);
+  var currentDay = DateTime.fromMillisecondsSinceEpoch(
+    windowStart,
+    isUtc: true,
+  );
   final endDay = DateTime.fromMillisecondsSinceEpoch(windowEnd, isUtc: true);
 
-  while (currentDay.isBefore(endDay) && results.length < config.maxOccurrences) {
+  while (currentDay.isBefore(endDay) &&
+      results.length < config.maxOccurrences) {
     // Dart weekday: 1=Lundi...7=Dimanche
     if (validDays.contains(currentDay.weekday)) {
       final scheduledAt = DateTime.utc(
@@ -346,14 +382,17 @@ List<DoseOccurrence> _calculateSpecificDays(
       ).millisecondsSinceEpoch;
 
       if (scheduledAt >= windowStart &&
-          (scheduledAt <= windowEnd || (scheduledAt == windowEnd && config.includeEndBoundary))) {
-        results.add(DoseOccurrence(
-          scheduledAt: scheduledAt,
-          doseQuantity: doseQuantity,
-          doseUnit: doseUnit,
-          windowStart: scheduledAt - doseWindow.beforeMinutes * 60 * 1000,
-          windowEnd: scheduledAt + doseWindow.afterMinutes * 60 * 1000,
-        ));
+          (scheduledAt <= windowEnd ||
+              (scheduledAt == windowEnd && config.includeEndBoundary))) {
+        results.add(
+          DoseOccurrence(
+            scheduledAt: scheduledAt,
+            doseQuantity: doseQuantity,
+            doseUnit: doseUnit,
+            windowStart: scheduledAt - doseWindow.beforeMinutes * 60 * 1000,
+            windowEnd: scheduledAt + doseWindow.afterMinutes * 60 * 1000,
+          ),
+        );
       }
     }
 
@@ -384,17 +423,24 @@ List<DoseOccurrence> _calculateCycle(
   const defaultHour = 9;
   const defaultMinute = 0;
 
-  final prescriptionStart = DateTime.fromMillisecondsSinceEpoch(prescriptionStartMs, isUtc: true);
+  final prescriptionStart = DateTime.fromMillisecondsSinceEpoch(
+    prescriptionStartMs,
+    isUtc: true,
+  );
   final cycleStartDay = DateTime.utc(
     prescriptionStart.year,
     prescriptionStart.month,
     prescriptionStart.day,
   );
 
-  var currentDay = DateTime.fromMillisecondsSinceEpoch(windowStart, isUtc: true);
+  var currentDay = DateTime.fromMillisecondsSinceEpoch(
+    windowStart,
+    isUtc: true,
+  );
   final endDay = DateTime.fromMillisecondsSinceEpoch(windowEnd, isUtc: true);
 
-  while (currentDay.isBefore(endDay) && results.length < config.maxOccurrences) {
+  while (currentDay.isBefore(endDay) &&
+      results.length < config.maxOccurrences) {
     // Calculer le jour relatif dans le cycle
     final daysSinceCycleStart = currentDay.difference(cycleStartDay).inDays;
 
@@ -412,15 +458,18 @@ List<DoseOccurrence> _calculateCycle(
         ).millisecondsSinceEpoch;
 
         if (scheduledAt >= windowStart &&
-            (scheduledAt <= windowEnd || (scheduledAt == windowEnd && config.includeEndBoundary))) {
-          results.add(DoseOccurrence(
-            scheduledAt: scheduledAt,
-            doseQuantity: doseQuantity,
-            doseUnit: doseUnit,
-            windowStart: scheduledAt - doseWindow.beforeMinutes * 60 * 1000,
-            windowEnd: scheduledAt + doseWindow.afterMinutes * 60 * 1000,
-            isInWindow: true,
-          ));
+            (scheduledAt <= windowEnd ||
+                (scheduledAt == windowEnd && config.includeEndBoundary))) {
+          results.add(
+            DoseOccurrence(
+              scheduledAt: scheduledAt,
+              doseQuantity: doseQuantity,
+              doseUnit: doseUnit,
+              windowStart: scheduledAt - doseWindow.beforeMinutes * 60 * 1000,
+              windowEnd: scheduledAt + doseWindow.afterMinutes * 60 * 1000,
+              isInWindow: true,
+            ),
+          );
         }
       }
     }

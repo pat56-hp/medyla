@@ -1,7 +1,6 @@
 // MEDYLA - Use Cases Prescription
 // Logique métier CRUD prescription + snapshot immuable
 
-import '../entities/medication.dart';
 import '../entities/prescription.dart';
 import '../entities/frequency_config.dart';
 import '../entities/dose_event.dart';
@@ -98,7 +97,11 @@ class CreatePrescriptionUseCase {
     final windowStart = now.millisecondsSinceEpoch;
     final windowEnd = now.add(const Duration(days: 30)).millisecondsSinceEpoch;
 
-    final occurrences = calculateOccurrences(prescription, windowStart, windowEnd);
+    final occurrences = calculateOccurrences(
+      prescription,
+      windowStart,
+      windowEnd,
+    );
 
     if (occurrences.isEmpty) {
       return;
@@ -119,7 +122,8 @@ class CreatePrescriptionUseCase {
     await _doseRepo.createSchedulesBatch(schedules);
   }
 
-  String _generateId() => DateTime.now().microsecondsSinceEpoch.toRadixString(36) +
+  String _generateId() =>
+      DateTime.now().microsecondsSinceEpoch.toRadixString(36) +
       (DateTime.now().microsecondsSinceEpoch % 1000).toRadixString(36);
 }
 
@@ -193,7 +197,11 @@ class UpdatePrescriptionUseCase {
     final windowStart = now.millisecondsSinceEpoch;
     final windowEnd = now.add(const Duration(days: 30)).millisecondsSinceEpoch;
 
-    final occurrences = calculateOccurrences(prescription, windowStart, windowEnd);
+    final occurrences = calculateOccurrences(
+      prescription,
+      windowStart,
+      windowEnd,
+    );
 
     if (occurrences.isEmpty) return;
 
@@ -261,7 +269,11 @@ class ReactivatePrescriptionUseCase {
     final windowStart = now.millisecondsSinceEpoch;
     final windowEnd = now.add(const Duration(days: 30)).millisecondsSinceEpoch;
 
-    final occurrences = calculateOccurrences(reactivated, windowStart, windowEnd);
+    final occurrences = calculateOccurrences(
+      reactivated,
+      windowStart,
+      windowEnd,
+    );
     if (occurrences.isNotEmpty) {
       final schedules = occurrences.map((occ) {
         final createdAt = DateTime.now().millisecondsSinceEpoch;

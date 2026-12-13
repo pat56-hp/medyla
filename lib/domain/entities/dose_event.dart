@@ -3,8 +3,6 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'frequency_config.dart';
-
 part 'dose_event.freezed.dart';
 part 'dose_event.g.dart';
 
@@ -49,7 +47,7 @@ enum DoseSource {
 
 /// Dose programmée (schedule) — correspond à la table DoseSchedules
 @freezed
-class DoseSchedule with _$DoseSchedule {
+abstract class DoseSchedule with _$DoseSchedule {
   const factory DoseSchedule({
     required String id,
     required String prescriptionId,
@@ -76,7 +74,7 @@ class DoseSchedule with _$DoseSchedule {
 
 /// Historique immuable de prise — correspond à la table DoseLogs
 @freezed
-class DoseLog with _$DoseLog {
+abstract class DoseLog with _$DoseLog {
   const factory DoseLog({
     required String id,
     required String doseScheduleId,
@@ -103,7 +101,7 @@ class DoseLog with _$DoseLog {
 
 /// Événement de dose unifié pour l'affichage (planning "Aujourd'hui")
 @freezed
-class DoseEvent with _$DoseEvent {
+abstract class DoseEvent with _$DoseEvent {
   const factory DoseEvent({
     required String id,
     required String prescriptionId,

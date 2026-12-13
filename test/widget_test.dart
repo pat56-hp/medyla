@@ -1,20 +1,47 @@
-// This is a basic Flutter widget test for MEDYLA.
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:medyla/app.dart';
+import 'package:medyla/presentation/widgets/navigation/bottom_dock.dart';
 
 void main() {
-  testWidgets('MyApp renders correctly', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('App démarre et affiche le dock de navigation', (tester) async {
     await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
 
-    // Verify that MaterialApp.router is rendered
-    expect(find.byType(MaterialApp), findsOneWidget);
+    // En-tête de l'accueil.
+    expect(find.text('Medyla'), findsOneWidget);
+
+    // 3 onglets du bottom dock + le bouton d'ajout.
+    final dock = find.byType(BottomDock);
+    expect(
+      find.descendant(of: dock, matching: find.text('Accueil')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dock, matching: find.text('Traitements')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: dock, matching: find.text('Profil')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Le calendrier n\'est pas un onglet du dock', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    // Le mot "Calendrier" ne doit pas apparaître dans le dock.
+    expect(find.text('Calendrier'), findsNothing);
+  });
+
+  testWidgets('Changement d\'onglet vers Traitements', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Traitements'));
+    await tester.pumpAndSettle();
+
+    // En-tête de l'écran Traitements + bouton filtre.
+    expect(find.text('Filtre'), findsOneWidget);
   });
 }
