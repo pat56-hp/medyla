@@ -1,0 +1,38 @@
+-- MEDYLA - Table prescriptions
+-- Schéma Drift pour la table des prescriptions/ordonnances
+
+CREATE TABLE prescriptions (
+  id TEXT NOT NULL PRIMARY KEY,                    -- UUID
+  profile_id TEXT NOT NULL DEFAULT 'self',         -- Profil utilisateur (V2: multi-profil)
+  medication_id TEXT NOT NULL,                     -- Référence médicament (FK)
+  -- Snapshot immuable du médicament au moment de la prescription
+  medication_name TEXT NOT NULL,
+  medication_dci TEXT,
+  medication_dosage TEXT NOT NULL,
+  medication_form TEXT NOT NULL,
+  medication_route TEXT NOT NULL DEFAULT 'oral',
+  -- Posologie
+  dose_quantity REAL NOT NULL,                     -- Quantité par prise (ex: 1, 0.5, 2)
+  dose_unit TEXT NOT NULL,                         -- Unité (comprimé, ml, goutte, etc.)
+  -- Fréquence (JSON serialisé)
+  frequency_type TEXT NOT NULL,                    -- fixed_hours, interval, windows, specific_days, cycle, prn
+  frequency_config TEXT NOT NULL,                  -- JSON selon type
+  -- Fenêtre de prise
+  window_before_minutes INTEGER NOT NULL DEFAULT 30,
+  window_after_minutes INTEGER NOT NULL DEFAULT 60,
+  -- Dates
+  start_date INTEGER NOT NULL,                     -- Date début (epoch ms, midnight)
+  end_date INTEGER,                                -- Date fin (epoch ms, midnight) - null = indéterminé
+  -- Instructions
+  instructions TEXT,                               -- Instructions spéciales (ex: à jeun, avec repas)
+  priority INTEGER NOT NULL DEFAULT 1,             -- 1=normal, 2=important, 3=critique
+  -- Métadonnées
+  is_active INTEGER NOT NULL DEFAULT 1,            -- 1=actif, 0=terminé/archivé
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (medication_id) REFERENCES medications(id) ON DELETE RESTRICT
+);
+
+CREATE INDEX idx_prescriptions_profile ON prescriptions(profile_id);
+CREATE INDEX idx_prescriptions_medication ON prescriptions(medication_id);
+CREATE INDEX idx_prescriptions_active ON prescriptions(is_active);

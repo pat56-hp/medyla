@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>MEDYLA Mockups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap">
+<style>
+:root {
+  --bg: #f7f5ef;
+  --fg: #1a2420;
+  --muted: #5a6b63;
+  --card: #ffffff;
+  --accent: #5a8a6a;
+  --accent-soft: #dce8df;
+  --danger: #c0392b;
+  --warn: #d97706;
+  --ok: #16a34a;
+  --border: #e4e0d6;
+  --shadow: 0 6px 24px rgba(26,36,32,0.06);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1612;
+    --fg: #e6ece7;
+    --muted: #9fb3a7;
+    --card: #1a231e;
+    --accent: #7fb08a;
+    --accent-soft: #2a3a30;
+    --danger: #e06c5f;
+    --warn: #f59e0b;
+    --ok: #4ade80;
+    --border: #2a3a30;
+    --shadow: 0 6px 24px rgba(0,0,0,0.4);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1612;
+  --fg: #e6ece7;
+  --muted: #9fb3a7;
+  --card: #1a231e;
+  --accent: #7fb08a;
+  --accent-soft: #2a3a30;
+  --danger: #e06c5f;
+  --warn: #f59e0b;
+  --ok: #4ade80;
+  --border: #2a3a30;
+  --shadow: 0 6px 24px rgba(0,0,0,0.4);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px;
+}
+h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: 2rem; margin: 0 0 8px; }
+h2 { font-size: 1.4rem; margin: 0 0 6px; }
+h3 { font-size: 1.1rem; margin: 0; }
+p { color: var(--muted); line-height: 1.5; }
+nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 24px; }
+nav.tabs button {
+  background: var(--card); border: 1px solid var(--border); color: var(--fg);
+  padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500;
+  cursor: pointer;
+}
+nav.tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.screen {
+  max-width: 980px; margin: 0 auto;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 24px; box-shadow: var(--shadow);
+}
+.phone {
+  width: 360px; max-width: 100%; background: var(--bg); border: 2px solid var(--border);
+  border-radius: 32px; padding: 16px; margin: 0 auto; box-shadow: var(--shadow);
+}
+.phone-inner { background: var(--card); border-radius: 20px; padding: 16px; min-height: 640px; }
+.dose-card {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  background: var(--accent-soft); border-radius: 14px; margin-bottom: 10px;
+}
+.dose-card .time { font-weight: 700; font-size: 1.1rem; color: var(--accent); min-width: 60px; }
+.dose-card .name { font-weight: 600; }
+.dose-card .meta { font-size: 12px; color: var(--muted); }
+.dose-card .actions { margin-left: auto; display: flex; gap: 6px; }
+.btn { padding: 8px 12px; border-radius: 10px; border: none; font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.chip-ok { background: rgba(22,163,74,0.15); color: var(--ok); }
+.chip-warn { background: rgba(217,119,6,0.15); color: var(--warn); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.field input, .field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--fg); font-size: 14px; }
+.freq-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.freq-btn { padding: 12px 8px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); text-align: center; font-size: 12px; font-weight: 600; cursor: pointer; }
+.freq-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 18px 0 8px; font-weight: 700; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>MEDYLA — Mockups des écrans</h1>
+<p>Validation visuelle avant implémentation. Sélectionne un écran ci-dessous.</p>
+<nav class="tabs">
+  <button class="active" onclick="show('today')">Aujourd'hui</button>
+  <button onclick="show('treatments')">Traitements</button>
+  <button onclick="show('calendar')">Calendrier</button>
+  <button onclick="show('addmed')">Ajouter médicament</button>
+  <button onclick="show('freq')">Frequency picker</button>
+  <button onclick="show('profile')">Profil</button>
+</nav>
+
+<div id="today" class="screen">
+  <h2>Aujourd'hui</h2>
+  <p>Mercredi 12 mars · 3 prises aujourd'hui</p>
+  <div class="section-title">En attente</div>
+  <div class="dose-card">
+    <div class="time">08:00</div>
+    <div>
+      <div class="name">Doliprane 500mg</div>
+      <div class="meta">1 comprimé · Fenêtre jusqu'à 09:00</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary">Pris</button>
+      <button class="btn btn-ghost">Snooze</button>
+    </div>
+  </div>
+  <div class="dose-card">
+    <div class="time">12:30</div>
+    <div>
+      <div class="name">Amoxicilline 500mg</div>
+      <div class="meta">1 gélule · avec repas</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary">Pris</button>
+      <button class="btn btn-ghost">Snooze</button>
+    </div>
+  </div>
+  <div class="section-title">Pris</div>
+  <div class="dose-card" style="opacity:0.6">
+    <div class="time">06:30</div>
+    <div>
+      <div class="name">Levothyrox 75µg</div>
+      <div class="meta">1 comprimé · à jeun ✓ 06:32</div>
+    </div>
+    <div class="actions"><span class="chip chip-ok">Pris</span></div>
+  </div>
+  <div class="section-title">Observance 7j</div>
+  <div class="card">
+    <div style="display:flex;align-items:baseline;gap:8px">
+      <span style="font-size:2rem;font-weight:700;color:var(--accent)">92%</span>
+      <span class="chip chip-ok">Excellente</span>
+    </div>
+    <div style="height:8px;background:var(--border);border-radius:4px;margin-top:10px;overflow:hidden">
+      <div style="width:92%;height:100%;background:var(--accent)"></div>
+    </div>
+  </div>
+</div>
+
+<div id="treatments" class="screen hidden">
+  <h2>Traitements actifs</h2>
+  <p>3 prescriptions en cours</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Doliprane 500mg</h3>
+      <p>1 comprimé · 3×/jour · depuis 01/03</p>
+      <div style="margin-top:8px"><span class="chip chip-ok">Actif</span></div>
+    </div>
+    <div class="card">
+      <h3>Amoxicilline 500mg</h3>
+      <p>1 gélule · toutes les 8h · jusqu'au 19/03</p>
+      <div style="margin-top:8px"><span class="chip chip-warn">Fin dans 7j</span></div>
+    </div>
+    <div class="card">
+      <h3>Levothyrox 75µg</h3>
+      <p>1 comprimé · 1×/jour matin · continu</p>
+      <div style="margin-top:8px"><span class="chip chip-ok">Actif</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="calendar" class="screen hidden">
+  <h2>Calendrier</h2>
+  <p>Mars 2025</p>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px">
+    <div style="color:var(--muted);font-weight:600">L</div><div style="color:var(--muted);font-weight:600">M</div><div style="color:var(--muted);font-weight:600">M</div><div style="color:var(--muted);font-weight:600">J</div><div style="color:var(--muted);font-weight:600">V</div><div style="color:var(--muted);font-weight:600">S</div><div style="color:var(--muted);font-weight:600">D</div>
+    <div style="padding:8px;border-radius:8px">1</div><div style="padding:8px;border-radius:8px">2</div><div style="padding:8px;border-radius:8px">3</div><div style="padding:8px;border-radius:8px">4</div><div style="padding:8px;border-radius:8px">5</div><div style="padding:8px;border-radius:8px">6</div><div style="padding:8px;border-radius:8px">7</div>
+    <div style="padding:8px;border-radius:8px">8</div><div style="padding:8px;border-radius:8px">9</div><div style="padding:8px;border-radius:8px">10</div><div style="padding:8px;border-radius:8px">11</div>
+    <div style="padding:8px;border-radius:8px;background:var(--accent-soft);font-weight:700;color:var(--accent)">12</div>
+    <div style="padding:8px;border-radius:8px">13</div><div style="padding:8px;border-radius:8px">14</div>
+  </div>
+</div>
+
+<div id="addmed" class="screen hidden">
+  <h2>Ajouter un médicament</h2>
+  <p>Étape 1/3 — Recherche</p>
+  <div class="field">
+    <label>Nom commercial ou DCI</label>
+    <input type="text" placeholder="Doliprane, paracétamol…">
+  </div>
+  <div class="grid">
+    <div class="card" style="cursor:pointer">
+      <h3>Doliprane 500mg</h3>
+      <p>Comprimé · Paracétamol · Sanofi</p>
+    </div>
+    <div class="card" style="cursor:pointer">
+      <h3>Doliprane 1000mg</h3>
+      <p>Comprimé · Paracétamol · Sanofi</p>
+    </div>
+  </div>
+  <div style="margin-top:16px">
+    <button class="btn btn-primary">Continuer</button>
+    <button class="btn btn-ghost">Saisie manuelle</button>
+  </div>
+</div>
+
+<div id="freq" class="screen hidden">
+  <h2>Fréquence de prise</h2>
+  <p>Choisir le type de fréquence</p>
+  <div class="freq-grid">
+    <div class="freq-btn active">Heures fixes<br><span style="font-weight:400;font-size:10px">08:00 12:00 18:00</span></div>
+    <div class="freq-btn">Intervalle<br><span style="font-weight:400;font-size:10px">toutes les 8h</span></div>
+    <div class="freq-btn">Fenêtres<br><span style="font-weight:400;font-size:10px">matin / soir</span></div>
+    <div class="freq-btn">Jours précis<br><span style="font-weight:400;font-size:10px">lun mer ven</span></div>
+    <div class="freq-btn">Cycle<br><span style="font-weight:400;font-size:10px">21j on / 7j off</span></div>
+    <div class="freq-btn">PRN<br><span style="font-weight:400;font-size:10px">au besoin</span></div>
+  </div>
+  <div class="section-title">Configuration — Heures fixes</div>
+  <div class="field">
+    <label>Heures de prise</label>
+    <input type="text" value="08:00, 12:00, 18:00">
+  </div>
+  <div class="field">
+    <label>Fenêtre de tolérance</label>
+    <div style="display:flex;gap:8px">
+      <input type="number" value="30" style="width:80px"><span style="align-self:center;color:var(--muted)">min avant</span>
+      <input type="number" value="60" style="width:80px"><span style="align-self:center;color:var(--muted)">min après</span>
+    </div>
+  </div>
+</div>
+
+<div id="profile" class="screen hidden">
+  <h2>Profil</h2>
+  <p>Moi · 32 ans</p>
+  <div class="card">
+    <div class="section-title">Paramètres</div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span>Thème</span><span style="color:var(--muted)">Système</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)"><span>Langue</span><span style="color:var(--muted)">Français</span></div>
+    <div style="display:flex;justify-content:space-between;padding:10px 0"><span>Fuseau</span><span style="color:var(--muted)">Europe/Paris</span></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="section-title">Observance globale 30j</div>
+    <div style="font-size:2rem;font-weight:700;color:var(--accent)">87%</div>
+  </div>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+-- MEDYLA - Table dose_logs
+-- Historique immuable des prises effectuées (audit trail)
+
+CREATE TABLE dose_logs (
+  id TEXT NOT NULL PRIMARY KEY,                    -- UUID
+  dose_schedule_id TEXT NOT NULL,                  -- Référence dose_schedule (FK)
+  prescription_id TEXT NOT NULL,                   -- Référence prescription (FK, dénormalisé pour requêtes)
+  profile_id TEXT NOT NULL DEFAULT 'self',
+  -- Données de la prise
+  status TEXT NOT NULL,                            -- taken, skipped, partial
+  scheduled_at INTEGER NOT NULL,                   -- Heure planifiée originale
+  taken_at INTEGER NOT NULL,                       -- Heure réelle
+  dose_quantity REAL NOT NULL,                     -- Quantité prescrite
+  dose_unit TEXT NOT NULL,
+  actual_quantity REAL,                            -- Quantité réelle (si partial)
+  actual_unit TEXT,
+  note TEXT,
+  effect_rating INTEGER,                           -- 1-5
+  latitude REAL,
+  longitude REAL,
+  source TEXT NOT NULL,                            -- notification, manual, imported
+  created_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_dose_logs_schedule ON dose_logs(dose_schedule_id);
+CREATE INDEX idx_dose_logs_prescription ON dose_logs(prescription_id);
+CREATE INDEX idx_dose_logs_taken ON dose_logs(taken_at);

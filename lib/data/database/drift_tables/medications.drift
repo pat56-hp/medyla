@@ -1,0 +1,20 @@
+-- MEDYLA - Table medications
+-- Schéma Drift pour la table des médicaments
+
+CREATE TABLE medications (
+  id TEXT NOT NULL PRIMARY KEY,                    -- UUID
+  name TEXT NOT NULL,                              -- Nom commercial (ex: Doliprane)
+  dci TEXT,                                        -- Dénomination Commune Internationale
+  dosage TEXT NOT NULL,                            -- Dosage (ex: 500 mg)
+  form TEXT NOT NULL,                              -- Forme (comprimé, gélule, sirop, etc.)
+  route TEXT NOT NULL DEFAULT 'oral',              -- Voie d'administration
+  cip_code TEXT UNIQUE,                            -- Code CIP (EAN13) pour scan
+  atc_code TEXT,                                   -- Code ATC (classification OMS)
+  manufacturer TEXT,                               -- Laboratoire
+  is_prescription_only INTEGER NOT NULL DEFAULT 0, -- Médicament sur ordonnance
+  created_at INTEGER NOT NULL,                     -- Timestamp création (epoch ms)
+  updated_at INTEGER NOT NULL                      -- Timestamp mise à jour (epoch ms)
+);
+
+CREATE INDEX idx_medications_cip ON medications(cip_code);
+CREATE INDEX idx_medications_name ON medications(name);

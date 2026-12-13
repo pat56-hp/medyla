@@ -1,41 +1,36 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# MEDYLA — Agent guide
 
-## Expo has changed — do not trust your training data
-
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Stack: Flutter (Dart), local-first offline-first mobile app.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+flutter pub get                                  # install deps
+dart run build_runner build --delete-conflicting-outputs  # codegen (Drift/Freezed/Riverpod)
+flutter analyze                                   # lint/analyze
+flutter test                                      # tests
+flutter run                                       # dev
 ```
 
-Run lint and typecheck before declaring any task done.
+Run `flutter analyze` and `flutter test` before declaring any task done.
 
-## Navigation & Routing
+## Architecture
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- `lib/core/` — thème, DI (Riverpod providers)
+- `lib/data/` — Drift DB, repositories impl
+- `lib/domain/` — entités, repositories (abstract), use cases
+- `lib/presentation/` — routes (go_router), screens, widgets
 
-## Building with EAS
+## Conventions
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- State management: Riverpod (riverpod_annotation + codegen)
+- Database: Drift + SQLite
+- Navigation: go_router
+- Immutability: freezed for entities
+- Strict analysis: very_good_analysis
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Do not hand-edit generated files (`*.g.dart`, `*.freezed.dart`); regenerate via build_runner.
+- Keep route/screen code under `presentation/`; keep business logic in `domain/`.
+- Do not create or edit `android/`/`ios/` by hand; configure via pubspec/config.

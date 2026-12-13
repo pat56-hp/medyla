@@ -1,0 +1,32 @@
+-- MEDYLA - Table dose_schedules
+-- Occurrences programmées de prise (une ligne = une prise planifiée)
+
+CREATE TABLE dose_schedules (
+  id TEXT NOT NULL PRIMARY KEY,                    -- UUID
+  prescription_id TEXT NOT NULL,                   -- Référence prescription (FK)
+  scheduled_at INTEGER NOT NULL,                   -- Heure planifiée (epoch ms, UTC)
+  -- Statut
+  status TEXT NOT NULL DEFAULT 'pending',          -- pending, taken, missed, skipped, snoozed, partial
+  -- Quantité réellement prise (pour status = partial)
+  actual_quantity REAL,
+  actual_unit TEXT,
+  -- Métadonnées prise
+  taken_at INTEGER,                                -- Heure réelle de prise (epoch ms)
+  source TEXT,                                     -- notification, manual, imported
+  note TEXT,                                       -- Note utilisateur
+  effect_rating INTEGER,                           -- Effet ressenti 1-5
+  latitude REAL,                                   -- Géoloc opt-in
+  longitude REAL,
+  -- Notifications programmées (JSON array d'identifiants)
+  notification_ids TEXT,                           -- JSON array: ["dose-{id}-main", "dose-{id}-pre", "dose-{id}-retry-10"...]
+  -- Récurrence (pour reprogrammation)
+  is_recurring_instance INTEGER NOT NULL DEFAULT 0,-- 1 = instance d'une série récurrente
+  recurrence_rule TEXT,                            -- Règle RRULE iCal si applicable
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  FOREIGN KEY (prescription_id) REFERENCES prescriptions(id) ON DELETE CASCADE
+);
+
+CREATE INDEX idx_dose_schedules_prescription ON dose_schedules(prescription_id);
+CREATE INDEX idx_dose_schedules_scheduled ON dose_schedules(scheduled_at);
+CREATE INDEX idx_dose_schedules_status ON dose_schedules(status);

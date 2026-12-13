@@ -1,0 +1,21 @@
+-- MEDYLA - Table settings
+-- Paramètres globaux de l'application (clé/valeur)
+
+CREATE TABLE settings (
+  setting_key TEXT NOT NULL PRIMARY KEY,
+  value TEXT NOT NULL,                             -- JSON serialisé
+  updated_at INTEGER NOT NULL
+);
+
+-- Clés prédéfinies:
+-- 'notifications_enabled' : bool (true)
+-- 'pre_alert_minutes' : int (15)
+-- 'retry_intervals_minutes' : JSON array [10, 30, 60]
+-- 'critical_sound_enabled' : bool (true)
+-- 'stock_alert_threshold_pct' : int (20)
+-- 'daily_summary_enabled' : bool (true)
+-- 'daily_summary_time' : string "20:00"
+-- 'theme_mode' : string "system" | "light" | "dark"
+-- 'language_code' : string "fr"
+-- 'biometric_enabled' : bool (false)
+-- 'export_passphrase_set' : bool (false)

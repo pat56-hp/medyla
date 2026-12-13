@@ -1,0 +1,24 @@
+-- MEDYLA - Table profiles
+-- Profils utilisateurs (V1: profil unique 'self', V2: multi-profil)
+
+CREATE TABLE profiles (
+  id TEXT NOT NULL PRIMARY KEY,                    -- UUID (ou 'self' pour profil principal)
+  name TEXT NOT NULL,                              -- Nom affiché
+  birth_date INTEGER,                              -- Date naissance (epoch ms) - optionnel
+  weight_kg REAL,                                  -- Poids (kg) - optionnel
+  height_cm REAL,                                  -- Taille (cm) - optionnel
+  gender TEXT,                                     -- male, female, other, prefer_not_to_say
+  -- Préférences par profil
+  theme_mode TEXT NOT NULL DEFAULT 'system',       -- light, dark, system
+  language_code TEXT NOT NULL DEFAULT 'fr',        -- Code ISO 639-1
+  timezone_iana TEXT,                              -- Fuseau horaire IANA (ex: Europe/Paris)
+  -- Consentement RGPD
+  consent_given_at INTEGER,                        -- Timestamp consentement
+  consent_version_hash TEXT,                       -- SHA256 du texte de consentement
+  -- Métadonnées
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX idx_profiles_active ON profiles(is_active);
