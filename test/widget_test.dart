@@ -34,6 +34,21 @@ void main() {
     expect(find.text('Calendrier'), findsNothing);
   });
 
+  testWidgets('Le calendrier s\'ouvre en plein écran', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Ouvrir le calendrier'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Calendrier'), findsOneWidget);
+    expect(find.text('Aujourd\'hui'), findsOneWidget);
+
+    // Referme le calendrier pour ne pas polluer le routeur des tests suivants.
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Changement d\'onglet vers Traitements', (tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
