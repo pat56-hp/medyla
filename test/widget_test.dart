@@ -90,7 +90,10 @@ void main() {
     await tester.tap(find.text('Traitements'));
     await tester.pumpAndSettle();
 
-    // En-tête de l'écran Traitements + bouton filtre.
-    expect(find.text('Filtre'), findsOneWidget);
+    // En-tête de l'écran Traitements + onglets de statut.
+    expect(find.text('Traitements'), findsWidgets);
+    expect(find.text('Tous'), findsOneWidget);
+    expect(find.text('En cours'), findsOneWidget);
+    expect(find.text('Terminés'), findsOneWidget);
   });
 }

@@ -67,6 +67,16 @@ const Color kLavenderSoft = Color(0xFFF1EDFB);
 const Color kSkySoft = Color(0xFFEAF3FB);
 const Color kAmberSoft = Color(0xFFFFF6E5);
 
+/// Filet très fin pour séparer les lignes d'un panneau (liste groupée).
+const Color kHairline = Color(0xFFE6EAE4);
+
+/// Alertes sémantiques (stock bas, épuisé).
+const Color kDanger = Color(0xFFBF5B45);
+const Color kDangerSoft = Color(0xFFFBE6E0);
+
+/// Fond du pied de carte (zone secondaire).
+const Color kFooterSurface = Color(0xFFF7F7F4);
+
 // ┌─────────────────────────────────────────────────────────────────┐
 // │ OMBRES                                                          │
 // └─────────────────────────────────────────────────────────────────┘
