@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:medyla/core/constants/colors.dart';
 import 'package:medyla/core/demo/demo_treatments.dart';
+import 'package:medyla/core/utils/text_normalize.dart';
 import 'package:medyla/presentation/widgets/common/day_strip.dart';
 import 'package:medyla/presentation/widgets/common/segmented_tabs.dart';
 
@@ -101,7 +102,7 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
       _advancedFilterCount > 0;
 
   List<DemoTreatment> get _visibleTreatments {
-    final query = _normalize(_query);
+    final query = normalizeSearchText(_query);
 
     final list = _treatments.where((item) {
       final matchesStatus = switch (_status) {
@@ -116,8 +117,8 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
       if (!matchesStatus) return false;
 
       if (query.isNotEmpty &&
-          !_normalize(item.name).contains(query) &&
-          !_normalize(item.dosageLabel).contains(query)) {
+          !normalizeSearchText(item.name).contains(query) &&
+          !normalizeSearchText(item.dosageLabel).contains(query)) {
         return false;
       }
 
@@ -261,37 +262,6 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
       ),
     );
   }
-}
-
-/// Normalise un texte pour une recherche insensible aux accents/casse.
-String _normalize(String value) {
-  const accents = {
-    'à': 'a',
-    'â': 'a',
-    'ä': 'a',
-    'á': 'a',
-    'ç': 'c',
-    'é': 'e',
-    'è': 'e',
-    'ê': 'e',
-    'ë': 'e',
-    'î': 'i',
-    'ï': 'i',
-    'í': 'i',
-    'ô': 'o',
-    'ö': 'o',
-    'ó': 'o',
-    'ù': 'u',
-    'û': 'u',
-    'ü': 'u',
-    'ú': 'u',
-    'œ': 'oe',
-  };
-  final buffer = StringBuffer();
-  for (final char in value.toLowerCase().split('')) {
-    buffer.write(accents[char] ?? char);
-  }
-  return buffer.toString();
 }
 
 const _weekdays = [
