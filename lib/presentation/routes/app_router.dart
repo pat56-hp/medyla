@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:medyla/core/services/onboarding_store.dart';
 import 'package:medyla/presentation/screens/calendar/calendar_screen.dart';
 import 'package:medyla/presentation/screens/dev/ui_kit_screen.dart';
 import 'package:medyla/presentation/screens/home/home_screen.dart';
 import 'package:medyla/presentation/screens/medication/add_medication_wizard.dart';
+import 'package:medyla/presentation/screens/onboarding/notification_priming_screen.dart';
+import 'package:medyla/presentation/screens/onboarding/onboarding_flow.dart';
 import 'package:medyla/presentation/screens/profile/profile_screen.dart';
 import 'package:medyla/presentation/screens/treatments/treatment_detail_screen.dart';
 import 'package:medyla/presentation/screens/treatments/treatments_list_screen.dart';
@@ -21,55 +24,73 @@ class AppRouter {
   static const String profile = '/profile';
   static const String calendar = '/calendar';
   static const String addMedication = '/medication/add';
+  static const String onboarding = '/onboarding';
+  static const String notifications = '/notifications';
   static const String treatmentDetail = '/treatments/:id';
   static const String uiKit = '/ui-kit';
 
-  static final GoRouter router = GoRouter(
-    initialLocation: home,
-    routes: [
-      ShellRoute(
-        builder: (context, state, child) => AppShell(child: child),
-        routes: [
-          GoRoute(
-            path: home,
-            name: 'home',
-            builder: (context, state) => const HomeScreen(),
-          ),
-          GoRoute(
-            path: treatments,
-            name: 'treatments',
-            builder: (context, state) => const TreatmentsListScreen(),
-          ),
-          GoRoute(
-            path: profile,
-            name: 'profile',
-            builder: (context, state) => const ProfileScreen(),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: calendar,
-        name: 'calendar',
-        builder: (context, state) => const CalendarScreen(),
-      ),
-      GoRoute(
-        path: treatmentDetail,
-        name: 'treatmentDetail',
-        builder: (context, state) =>
-            TreatmentDetailScreen(id: state.pathParameters['id'] ?? ''),
-      ),
-      GoRoute(
-        path: addMedication,
-        name: 'addMedication',
-        builder: (context, state) => const AddMedicationWizard(),
-      ),
-      GoRoute(
-        path: uiKit,
-        name: 'uiKit',
-        builder: (context, state) => const UiKitScreen(),
-      ),
-    ],
-  );
+  static GoRouter createRouter({
+    bool showOnboarding = false,
+    OnboardingStore? onboardingStore,
+  }) {
+    final store = onboardingStore ?? OnboardingStore();
+    return GoRouter(
+      initialLocation: showOnboarding ? onboarding : home,
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) => AppShell(child: child),
+          routes: [
+            GoRoute(
+              path: home,
+              name: 'home',
+              builder: (context, state) => const HomeScreen(),
+            ),
+            GoRoute(
+              path: treatments,
+              name: 'treatments',
+              builder: (context, state) => const TreatmentsListScreen(),
+            ),
+            GoRoute(
+              path: profile,
+              name: 'profile',
+              builder: (context, state) => const ProfileScreen(),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: calendar,
+          name: 'calendar',
+          builder: (context, state) => const CalendarScreen(),
+        ),
+        GoRoute(
+          path: treatmentDetail,
+          name: 'treatmentDetail',
+          builder: (context, state) =>
+              TreatmentDetailScreen(id: state.pathParameters['id'] ?? ''),
+        ),
+        GoRoute(
+          path: addMedication,
+          name: 'addMedication',
+          builder: (context, state) => const AddMedicationWizard(),
+        ),
+        GoRoute(
+          path: onboarding,
+          name: 'onboarding',
+          builder: (context, state) => OnboardingFlow(onboardingStore: store),
+        ),
+        GoRoute(
+          path: notifications,
+          name: 'notifications',
+          builder: (context, state) => const NotificationPrimingScreen(),
+        ),
+        GoRoute(
+          path: uiKit,
+          name: 'uiKit',
+          builder: (context, state) => const UiKitScreen(),
+        ),
+      ],
+    );
+  }
 }
 
 /// Coquille commune : contenu + dock de navigation bas.

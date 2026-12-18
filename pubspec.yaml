@@ -51,6 +51,9 @@ dependencies:
   # Secure Storage
   flutter_secure_storage: ^10.3.4
 
+  # Preferences (drapeau premier lancement)
+  shared_preferences: ^2.5.3
+
   # Sharing / Export / PDF
   pdf: ^3.10.0
   printing: ^5.12.0

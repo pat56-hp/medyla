@@ -46,7 +46,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 104),
         children: [
-          _Header(onCalendarTap: _openCalendar),
+          _Header(
+            onCalendarTap: _openCalendar,
+            onNotificationsTap: () => context.push('/notifications'),
+          ),
           const SizedBox(height: 22),
           DayStrip(
             selectedDay: _selectedDay,
@@ -84,9 +87,13 @@ class _HomeScreenState extends State<HomeScreen> {
 // En-tête
 // ─────────────────────────────────────────────────────────────
 class _Header extends StatelessWidget {
-  const _Header({required this.onCalendarTap});
+  const _Header({
+    required this.onCalendarTap,
+    required this.onNotificationsTap,
+  });
 
   final VoidCallback onCalendarTap;
+  final VoidCallback onNotificationsTap;
 
   @override
   Widget build(BuildContext context) {
@@ -122,37 +129,12 @@ class _Header extends StatelessWidget {
           tooltip: 'Ouvrir le calendrier',
         ),
         const SizedBox(width: 8),
-        const _StreakPill(),
+        CircleIconButton(
+          icon: LucideIcons.bell,
+          onPressed: onNotificationsTap,
+          tooltip: 'Notifications',
+        ),
       ],
-    );
-  }
-}
-
-class _StreakPill extends StatelessWidget {
-  const _StreakPill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 40,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(
-        color: kAmberSoft,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          const Icon(LucideIcons.flame, size: 16, color: kPeach),
-          const SizedBox(width: 4),
-          Text(
-            '1',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: kForest,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

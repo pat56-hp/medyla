@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:medyla/core/constants/colors.dart';
 import 'package:medyla/presentation/widgets/common/circle_icon_button.dart';
@@ -138,6 +139,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 9),
           _Group(
             children: [
+              _MenuRow(
+                icon: LucideIcons.sparkles,
+                label: 'Revoir l\'introduction',
+                onTap: () => context.push('/onboarding'),
+              ),
               _MenuRow(
                 icon: LucideIcons.lifeBuoy,
                 label: 'Aide et support',

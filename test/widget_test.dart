@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:medyla/app.dart';
+import 'package:medyla/core/services/notification_service.dart';
+import 'package:medyla/core/services/onboarding_store.dart';
+import 'package:medyla/presentation/screens/onboarding/onboarding_flow.dart';
 import 'package:medyla/presentation/widgets/navigation/bottom_dock.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('App démarre et affiche le dock de navigation', (tester) async {
@@ -334,6 +339,326 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('Accueil : la cloche remplace la flamme et ouvre les rappels', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(LucideIcons.flame), findsNothing);
+    expect(find.byTooltip('Notifications'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activer les rappels ?'), findsOneWidget);
+    expect(find.text('Passer'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour'), findsOneWidget);
+
+    // « Plus tard » revient à l'accueil sans snackbar.
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plus tard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour'), findsOneWidget);
+    expect(find.text('Rappels activés'), findsNothing);
+
+    // Sans plugin disponible (tests), l'activation retombe proprement.
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Activer les notifications'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications non activées'), findsOneWidget);
+    expect(find.text('Bonjour'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Onboarding : accessible depuis le profil, slides et Passer', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final semantics = tester.ensureSemantics();
+    final store = _FakeOnboardingStore();
+
+    await tester.pumpWidget(MyApp(onboardingStore: store));
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomDock),
+        matching: find.text('Profil'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Revoir l\'introduction'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Revoir l\'introduction'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vos traitements, au quotidien'), findsOneWidget);
+    expect(find.bySemanticsLabel('Page 1 sur 3'), findsOneWidget);
+    expect(find.text('Suivant'), findsOneWidget);
+    expect(find.text('Passer'), findsOneWidget);
+    expect(find.byTooltip('Retour'), findsOneWidget);
+    // Le bouton et les points sont fixes, hors du PageView.
+    expect(
+      find.descendant(
+        of: find.byType(PageView),
+        matching: find.text('Suivant'),
+      ),
+      findsNothing,
+    );
+
+    // Retour depuis la 1re slide : revient à l'écran précédent (Profil).
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Revoir l\'introduction'), findsOneWidget);
+    expect(find.text('Vos traitements, au quotidien'), findsNothing);
+
+    await tester.tap(find.text('Revoir l\'introduction'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vos traitements, au quotidien'), findsOneWidget);
+
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Des rappels au bon moment'), findsOneWidget);
+    expect(find.bySemanticsLabel('Page 2 sur 3'), findsOneWidget);
+
+    // Retour depuis la 2e slide : revient à la 1re slide.
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Vos traitements, au quotidien'), findsOneWidget);
+    expect(find.bySemanticsLabel('Page 1 sur 3'), findsOneWidget);
+
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+
+    // Swipe vers la 3e slide.
+    await tester.drag(find.byType(PageView), const Offset(-320, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre stock sous contrôle'), findsOneWidget);
+    expect(find.bySemanticsLabel('Page 3 sur 3'), findsOneWidget);
+    expect(find.text('Continuer'), findsOneWidget);
+    expect(find.text('Suivant'), findsNothing);
+
+    // Passer termine l'onboarding et revient à l'accueil.
+    await tester.tap(find.text('Passer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bonjour'), findsOneWidget);
+    expect(find.byType(BottomDock), findsOneWidget);
+    expect(store.seen, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('Onboarding : parcours complet et rappels activés', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = _FakeNotificationService(granted: true);
+    final store = _FakeOnboardingStore();
+    await tester.pumpWidget(_onboardingApp(service, store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vos traitements, au quotidien'), findsOneWidget);
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre stock sous contrôle'), findsOneWidget);
+
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activer les rappels ?'), findsOneWidget);
+    expect(find.text('Passer'), findsNothing);
+    expect(find.text('Rappels de prise'), findsOneWidget);
+    expect(find.text('Alertes de stock'), findsOneWidget);
+    expect(find.text('Vie privée'), findsOneWidget);
+    expect(find.text('Plus tard'), findsOneWidget);
+
+    await tester.tap(find.text('Activer les notifications'));
+    await tester.pumpAndSettle();
+    expect(service.requests, 1);
+    expect(store.seen, isTrue);
+    expect(find.text('Rappels activés'), findsOneWidget);
+    expect(find.text('Accueil de test'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Onboarding : petit écran sans débordement et refus géré', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = _FakeNotificationService(granted: false);
+    final store = _FakeOnboardingStore();
+    await tester.pumpWidget(_onboardingApp(service, store: store));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activer les rappels ?'), findsOneWidget);
+    expect(find.text('Passer'), findsNothing);
+    expect(find.byTooltip('Retour'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // Retour depuis l'écran de priming : revient à la 3e slide.
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre stock sous contrôle'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Activer les rappels ?'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Activer les notifications'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Activer les notifications'));
+    await tester.pumpAndSettle();
+    expect(service.requests, 1);
+    expect(store.seen, isTrue);
+    expect(find.text('Notifications non activées'), findsOneWidget);
+    expect(find.text('Accueil de test'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+  });
+
+  test('OnboardingStore mémorise le drapeau dans les préférences', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = OnboardingStore();
+    expect(await store.hasSeen(), isFalse);
+    await store.markSeen();
+    expect(await store.hasSeen(), isTrue);
+  });
+
+  testWidgets(
+    'Premier lancement : onboarding puis accueil aux lancements suivants',
+    (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final store = _FakeOnboardingStore();
+      await tester.pumpWidget(
+        MyApp(showOnboarding: true, onboardingStore: store),
+      );
+      await tester.pumpAndSettle();
+
+      // L'onboarding s'ouvre en racine : pas de retour sur la 1re slide.
+      expect(find.text('Vos traitements, au quotidien'), findsOneWidget);
+      expect(find.byTooltip('Retour'), findsNothing);
+      expect(find.text('Passer'), findsOneWidget);
+
+      // Dès la 2e slide, le retour apparaît et revient à la 1re.
+      await tester.tap(find.text('Suivant'));
+      await tester.pumpAndSettle();
+      expect(find.text('Des rappels au bon moment'), findsOneWidget);
+      expect(find.byTooltip('Retour'), findsOneWidget);
+      await tester.tap(find.byTooltip('Retour'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vos traitements, au quotidien'), findsOneWidget);
+      expect(find.byTooltip('Retour'), findsNothing);
+
+      // Passer marque l'onboarding comme vu et ouvre l'accueil.
+      await tester.tap(find.text('Passer'));
+      await tester.pumpAndSettle();
+      expect(store.seen, isTrue);
+      expect(find.text('Bonjour'), findsOneWidget);
+      expect(find.byType(BottomDock), findsOneWidget);
+
+      // Lancement suivant : accueil direct, pas d'onboarding.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+      expect(find.text('Bonjour'), findsOneWidget);
+      expect(find.text('Vos traitements, au quotidien'), findsNothing);
+    },
+  );
+}
+
+class _FakeOnboardingStore extends OnboardingStore {
+  bool seen = false;
+
+  @override
+  Future<bool> hasSeen() async => seen;
+
+  @override
+  Future<void> markSeen() async {
+    seen = true;
+  }
+}
+
+class _FakeNotificationService extends NotificationService {
+  _FakeNotificationService({required this.granted});
+
+  final bool granted;
+  int requests = 0;
+
+  @override
+  Future<bool> requestPermission() async {
+    requests++;
+    return granted;
+  }
+}
+
+Widget _onboardingApp(NotificationService service, {OnboardingStore? store}) {
+  final router = GoRouter(
+    initialLocation: '/onboarding',
+    routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => OnboardingFlow(
+          notificationService: service,
+          onboardingStore: store,
+        ),
+      ),
+      GoRoute(
+        path: '/today',
+        builder: (context, state) =>
+            const Scaffold(body: Center(child: Text('Accueil de test'))),
+      ),
+    ],
+  );
+  return MaterialApp.router(routerConfig: router);
 }
 
 FilledButton _primaryButton(WidgetTester tester, String label) {
