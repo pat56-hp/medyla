@@ -1,10 +1,10 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:medyla/core/constants/colors.dart';
+import 'package:medyla/core/demo/demo_treatments.dart';
 import 'package:medyla/presentation/widgets/common/day_strip.dart';
+import 'package:medyla/presentation/widgets/common/segmented_tabs.dart';
 
 /// Écran liste des traitements (U4).
 ///
@@ -18,7 +18,7 @@ class TreatmentsListScreen extends StatefulWidget {
   State<TreatmentsListScreen> createState() => _TreatmentsListScreenState();
 }
 
-enum _TreatmentStatus { all, active, finished }
+enum _TreatmentFilter { all, active, pending, finished }
 
 enum _SortMode { schedule, name, stock }
 
@@ -28,10 +28,10 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
   final TextEditingController _searchController = TextEditingController();
 
   late final DateTime _today;
-  late final List<_TreatmentDemo> _treatments;
+  late final List<DemoTreatment> _treatments;
   late DateTime _selectedDay;
 
-  _TreatmentStatus _status = _TreatmentStatus.all;
+  _TreatmentFilter _status = _TreatmentFilter.all;
   _SortMode _sort = _SortMode.schedule;
   _StockFilter _stockFilter = _StockFilter.all;
   bool _advancedOpen = false;
@@ -44,45 +44,7 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
     final now = DateTime.now();
     _today = DateTime(now.year, now.month, now.day);
     _selectedDay = _today;
-    _treatments = [
-      _TreatmentDemo(
-        name: 'Amoxicilline',
-        dosage: '1 g · 7 prises / jour',
-        times: const [
-          '08:00',
-          '10:00',
-          '12:00',
-          '14:00',
-          '16:00',
-          '18:00',
-          '20:00',
-        ],
-        stock: 0.82,
-        active: true,
-      ),
-      _TreatmentDemo(
-        name: 'Doliprane',
-        dosage: '500 mg · 3 prises / jour',
-        times: const ['08:00', '14:00', '20:00'],
-        stock: 0.41,
-        active: true,
-      ),
-      _TreatmentDemo(
-        name: 'Ibuprofène',
-        dosage: '200 mg · si besoin',
-        times: const ['12:00'],
-        stock: 0.12,
-        active: true,
-      ),
-      _TreatmentDemo(
-        name: 'Oméprazole',
-        dosage: '20 mg · 1 prise / jour',
-        times: const ['07:30'],
-        stock: 0,
-        active: false,
-        endedAt: _today.subtract(const Duration(days: 5)),
-      ),
-    ];
+    _treatments = demoTreatments();
   }
 
   @override
@@ -98,13 +60,32 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
     }
   }
 
-  int get _activeCount => _treatments.where((t) => t.active).length;
-  int get _finishedCount => _treatments.length - _activeCount;
+  int get _activeCount => _treatments
+      .where((t) => t.stateAt(_today) == DemoTreatmentState.active)
+      .length;
+
+  int get _pendingCount => _treatments
+      .where((t) => t.stateAt(_today) == DemoTreatmentState.pending)
+      .length;
+
+  int get _finishedCount => _treatments
+      .where((t) => t.stateAt(_today) == DemoTreatmentState.finished)
+      .length;
 
   String get _summary {
-    final activeLabel = _activeCount > 1 ? 'actifs' : 'actif';
-    final finishedLabel = _finishedCount > 1 ? 'terminés' : 'terminé';
-    return '$_activeCount $activeLabel · $_finishedCount $finishedLabel';
+    final parts = <String>[];
+    if (_activeCount > 0) {
+      parts.add('$_activeCount ${_activeCount > 1 ? 'actifs' : 'actif'}');
+    }
+    if (_pendingCount > 0) {
+      parts.add('$_pendingCount en attente');
+    }
+    if (_finishedCount > 0) {
+      parts.add(
+        '$_finishedCount ${_finishedCount > 1 ? 'terminés' : 'terminé'}',
+      );
+    }
+    return parts.join(' · ');
   }
 
   int get _advancedFilterCount {
@@ -116,23 +97,27 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
 
   bool get _isFiltering =>
       _query.isNotEmpty ||
-      _status != _TreatmentStatus.all ||
+      _status != _TreatmentFilter.all ||
       _advancedFilterCount > 0;
 
-  List<_TreatmentDemo> get _visibleTreatments {
+  List<DemoTreatment> get _visibleTreatments {
     final query = _normalize(_query);
 
     final list = _treatments.where((item) {
       final matchesStatus = switch (_status) {
-        _TreatmentStatus.all => true,
-        _TreatmentStatus.active => item.active,
-        _TreatmentStatus.finished => !item.active,
+        _TreatmentFilter.all => true,
+        _TreatmentFilter.active =>
+          item.stateAt(_today) == DemoTreatmentState.active,
+        _TreatmentFilter.pending =>
+          item.stateAt(_today) == DemoTreatmentState.pending,
+        _TreatmentFilter.finished =>
+          item.stateAt(_today) == DemoTreatmentState.finished,
       };
       if (!matchesStatus) return false;
 
       if (query.isNotEmpty &&
           !_normalize(item.name).contains(query) &&
-          !_normalize(item.dosage).contains(query)) {
+          !_normalize(item.dosageLabel).contains(query)) {
         return false;
       }
 
@@ -144,7 +129,9 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
     }).toList();
 
     list.sort((a, b) {
-      if (a.active != b.active) return a.active ? -1 : 1;
+      final rankA = a.stateAt(_today).index;
+      final rankB = b.stateAt(_today).index;
+      if (rankA != rankB) return rankA.compareTo(rankB);
       return switch (_sort) {
         _SortMode.schedule => a.nextMinutes.compareTo(b.nextMinutes),
         _SortMode.name => a.name.toLowerCase().compareTo(
@@ -160,7 +147,7 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
   void _resetFilters() {
     _searchController.clear();
     setState(() {
-      _status = _TreatmentStatus.all;
+      _status = _TreatmentFilter.all;
       _sort = _SortMode.schedule;
       _stockFilter = _StockFilter.all;
       _advancedOpen = false;
@@ -244,9 +231,12 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
                   : const SizedBox(width: double.infinity),
             ),
             const SizedBox(height: 16),
-            _StatusTabs(
-              value: _status,
-              onChanged: (value) => setState(() => _status = value),
+            SegmentedTabs(
+              labels: const ['Tous', 'En cours', 'En attente', 'Terminés'],
+              selectedIndex: _TreatmentFilter.values.indexOf(_status),
+              onChanged: (index) => setState(
+                () => _status = _TreatmentFilter.values[index],
+              ),
             ),
             const SizedBox(height: 18),
             _DateHeader(
@@ -259,7 +249,11 @@ class _TreatmentsListScreenState extends State<TreatmentsListScreen> {
             else ...[
               for (var i = 0; i < visible.length; i++) ...[
                 if (i > 0) const _DottedDivider(),
-                _TreatmentCard(item: visible[i], day: _selectedDay),
+                _TreatmentCard(
+                  item: visible[i],
+                  day: _selectedDay,
+                  today: _today,
+                ),
               ],
             ],
           ],
@@ -335,62 +329,6 @@ String _dateLabel(DateTime day, DateTime today) {
 /// « 8 déc. » pour la date de fin d'un traitement.
 String _shortDate(DateTime day) =>
     '${day.day} ${_months[day.month - 1].substring(0, 3)}.';
-
-/// Donnée de démonstration d'un traitement.
-class _TreatmentDemo {
-  const _TreatmentDemo({
-    required this.name,
-    required this.dosage,
-    required this.times,
-    required this.stock,
-    required this.active,
-    this.endedAt,
-  });
-
-  final String name;
-  final String dosage;
-  final List<String> times;
-  final double stock;
-  final bool active;
-  final DateTime? endedAt;
-
-  bool get lowStock => active && stock <= 0.2;
-
-  int get nextMinutes {
-    final now = TimeOfDay.now();
-    final current = now.hour * 60 + now.minute;
-    for (final time in times) {
-      final parts = time.split(':');
-      final minutes = int.parse(parts[0]) * 60 + int.parse(parts[1]);
-      if (minutes >= current) return minutes;
-    }
-    return int.parse(times.first.split(':')[0]) * 60 + 1440;
-  }
-
-  /// Libellé de prise pour [day] : « Prochaine 14:00 », « Prévue 08:00 »…
-  ({String prefix, String time})? doseFor(DateTime day) {
-    if (!active) return null;
-
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final target = DateTime(day.year, day.month, day.day);
-
-    if (target.isBefore(today)) {
-      return (prefix: 'Prise', time: times.last);
-    }
-    if (target.isAfter(today)) {
-      return (prefix: 'Prévue', time: times.first);
-    }
-
-    final current = now.hour * 60 + now.minute;
-    for (final time in times) {
-      final parts = time.split(':');
-      final minutes = int.parse(parts[0]) * 60 + int.parse(parts[1]);
-      if (minutes >= current) return (prefix: 'Prochaine', time: time);
-    }
-    return (prefix: 'Demain', time: times.first);
-  }
-}
 
 /// Champ de recherche discret, aligné avec les surfaces de l'app.
 class _SearchField extends StatelessWidget {
@@ -670,90 +608,6 @@ class _FilterChipButton extends StatelessWidget {
   }
 }
 
-/// Sélecteur segmenté des statuts (curseur glissant).
-class _StatusTabs extends StatelessWidget {
-  const _StatusTabs({required this.value, required this.onChanged});
-
-  final _TreatmentStatus value;
-  final ValueChanged<_TreatmentStatus> onChanged;
-
-  static const _labels = {
-    _TreatmentStatus.all: 'Tous',
-    _TreatmentStatus.active: 'En cours',
-    _TreatmentStatus.finished: 'Terminés',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final index = _TreatmentStatus.values.indexOf(value);
-
-    return Container(
-      height: 42,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: kMintSurface,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final segmentWidth = constraints.maxWidth / _labels.length;
-
-          return Stack(
-            children: [
-              AnimatedPositioned(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                left: segmentWidth * index,
-                top: 0,
-                bottom: 0,
-                width: segmentWidth,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: kSurface,
-                    borderRadius: BorderRadius.circular(11),
-                    boxShadow: [
-                      BoxShadow(
-                        color: kForest.withValues(alpha: 0.10),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Row(
-                children: _labels.entries.map((entry) {
-                  final selected = entry.key == value;
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () => onChanged(entry.key),
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(
-                        child: AnimatedDefaultTextStyle(
-                          duration: const Duration(milliseconds: 180),
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: selected
-                                ? FontWeight.w800
-                                : FontWeight.w600,
-                            letterSpacing: selected ? -0.1 : 0,
-                            color: selected ? kForest : kSageMuted,
-                          ),
-                          child: Text(entry.value),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
 /// Date affichée + nombre de traitements correspondants.
 class _DateHeader extends StatelessWidget {
   const _DateHeader({required this.label, required this.count});
@@ -827,63 +681,130 @@ class _DottedLinePainter extends CustomPainter {
   bool shouldRepaint(_DottedLinePainter oldDelegate) => false;
 }
 
-class _TreatmentCard extends StatelessWidget {
-  const _TreatmentCard({required this.item, required this.day});
+/// Pastille de statut posée sur la pastille d'icône du traitement.
+///
+/// Le statut est une métadonnée du traitement : il ne partage pas la ligne
+/// du nom, il se lit directement sur l'icône (teinte + point).
+class _StatusIcon extends StatelessWidget {
+  const _StatusIcon({required this.state});
 
-  final _TreatmentDemo item;
+  final DemoTreatmentState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, background, foreground, badge, icon) = switch (state) {
+      DemoTreatmentState.active => (
+        'En cours',
+        kMintSurface,
+        kForest,
+        kForest,
+        LucideIcons.clock,
+      ),
+      DemoTreatmentState.pending => (
+        'En attente',
+        kAmberSoft,
+        kAmberInk,
+        kAmberInk,
+        LucideIcons.calendarClock,
+      ),
+      DemoTreatmentState.finished => (
+        'Terminé',
+        kFooterSurface,
+        kSageMuted,
+        kSageMuted,
+        LucideIcons.check,
+      ),
+    };
+
+    return Semantics(
+      label: 'Statut : $label',
+      child: SizedBox(
+        width: 30,
+        height: 30,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Icon(LucideIcons.pill, size: 15, color: foreground),
+            ),
+            Positioned(
+              right: -3,
+              bottom: -3,
+              child: Container(
+                width: 16.5,
+                height: 16.5,
+                decoration: BoxDecoration(
+                  color: badge,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: kSurface, width: 1.8),
+                ),
+                child: Icon(icon, size: 9.5, color: kSurface),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TreatmentCard extends StatelessWidget {
+  const _TreatmentCard({
+    required this.item,
+    required this.day,
+    required this.today,
+  });
+
+  final DemoTreatment item;
   final DateTime day;
+  final DateTime today;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = item.active ? kForest : kSageMuted;
+    final state = item.stateAt(today);
     final stockColor = item.lowStock
         ? kDanger
-        : item.active
-        ? kInk
-        : kSageMuted;
+        : state == DemoTreatmentState.finished
+        ? kSageMuted
+        : kInk;
     final dose = item.doseFor(day);
 
     return Container(
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: kSurface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: kHairline),
-        boxShadow: item.active
-            ? [
+        boxShadow: state == DemoTreatmentState.finished
+            ? null
+            : [
                 BoxShadow(
                   color: kForest.withValues(alpha: 0.05),
                   blurRadius: 12,
                   offset: const Offset(0, 5),
                 ),
-              ]
-            : null,
+              ],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        children: [
-          Positioned(
-            top: 10,
-            right: 10,
-            child: SizedBox(
-              width: 62,
-              height: 46,
-              child: CustomPaint(
-                painter: _DotsPainter(
-                  color: item.active ? kSagePrimary : kSageMuted,
-                ),
-              ),
-            ),
-          ),
-          Padding(
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () => context.push('/treatments/${item.id}'),
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(LucideIcons.pill, size: 15, color: accent),
-                    const SizedBox(width: 7),
+                    _StatusIcon(state: state),
+                    const SizedBox(width: 9),
                     Expanded(
                       child: Text(
                         item.name,
@@ -893,17 +814,19 @@ class _TreatmentCard extends StatelessWidget {
                           fontSize: 16.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
-                          color: item.active ? kInk : kSageMuted,
+                          color: state == DemoTreatmentState.finished
+                              ? kSageMuted
+                              : kInk,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 5),
                 Padding(
-                  padding: const EdgeInsets.only(left: 22),
+                  padding: const EdgeInsets.only(left: 39),
                   child: Text(
-                    item.dosage,
+                    item.dosageLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12.5, color: kSageMuted),
@@ -913,9 +836,17 @@ class _TreatmentCard extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      item.active ? LucideIcons.clock : LucideIcons.circleCheck,
+                      switch (state) {
+                        DemoTreatmentState.active => LucideIcons.clock,
+                        DemoTreatmentState.pending => LucideIcons.calendarClock,
+                        DemoTreatmentState.finished => LucideIcons.circleCheck,
+                      },
                       size: 13,
-                      color: item.active ? kForest : kSageMuted,
+                      color: switch (state) {
+                        DemoTreatmentState.active => kForest,
+                        DemoTreatmentState.pending => kAmberInk,
+                        DemoTreatmentState.finished => kSageMuted,
+                      },
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -943,13 +874,18 @@ class _TreatmentCard extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                             )
                           : Text(
-                              item.endedAt != null
-                                  ? 'Terminé le ${_shortDate(item.endedAt!)}'
+                              state == DemoTreatmentState.pending &&
+                                      item.startsAt != null
+                                  ? 'Débute le ${_shortDate(item.startsAt!)}'
+                                  : item.endsAt != null
+                                  ? 'Terminé le ${_shortDate(item.endsAt!)}'
                                   : 'Terminé',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: kSageMuted,
+                                color: state == DemoTreatmentState.pending
+                                    ? kAmberInk
+                                    : kSageMuted,
                               ),
                             ),
                     ),
@@ -973,47 +909,21 @@ class _TreatmentCard extends StatelessWidget {
                         color: stockColor,
                       ),
                     ),
+                    const SizedBox(width: 5),
+                    const Icon(
+                      LucideIcons.chevronRight,
+                      size: 14,
+                      color: kSageMuted,
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
-}
-
-/// Motif de points dégradé dans le coin supérieur droit.
-class _DotsPainter extends CustomPainter {
-  const _DotsPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const columns = 5;
-    const rows = 4;
-    final stepX = size.width / columns;
-    final stepY = size.height / rows;
-    final paint = Paint();
-
-    for (var row = 0; row < rows; row++) {
-      for (var col = 0; col < columns; col++) {
-        final strength =
-            0.05 + 0.13 * ((col + (rows - 1 - row)) / (columns + rows - 2));
-        paint.color = color.withValues(alpha: strength);
-        canvas.drawCircle(
-          Offset(stepX * (col + 0.5), stepY * (row + 0.5)),
-          math.min(stepX, stepY) * 0.16,
-          paint,
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DotsPainter oldDelegate) => oldDelegate.color != color;
 }
 
 class _EmptyState extends StatelessWidget {

@@ -62,6 +62,9 @@ const Color kLavender = Color(0xFFB9A7E6);
 const Color kSky = Color(0xFF9FC6E8);
 const Color kAmber = Color(0xFFF2C879);
 
+/// Encre lisible sur les fonds ambre (statut « en attente »).
+const Color kAmberInk = Color(0xFF8A6A2F);
+
 const Color kPeachSoft = Color(0xFFFDF0EB);
 const Color kLavenderSoft = Color(0xFFF1EDFB);
 const Color kSkySoft = Color(0xFFEAF3FB);

@@ -5,6 +5,7 @@ import 'package:medyla/presentation/screens/dev/ui_kit_screen.dart';
 import 'package:medyla/presentation/screens/home/home_screen.dart';
 import 'package:medyla/presentation/screens/medication/add_medication_wizard.dart';
 import 'package:medyla/presentation/screens/profile/profile_screen.dart';
+import 'package:medyla/presentation/screens/treatments/treatment_detail_screen.dart';
 import 'package:medyla/presentation/screens/treatments/treatments_list_screen.dart';
 import 'package:medyla/presentation/widgets/navigation/bottom_dock.dart';
 
@@ -20,6 +21,7 @@ class AppRouter {
   static const String profile = '/profile';
   static const String calendar = '/calendar';
   static const String addMedication = '/medication/add';
+  static const String treatmentDetail = '/treatments/:id';
   static const String uiKit = '/ui-kit';
 
   static final GoRouter router = GoRouter(
@@ -49,6 +51,12 @@ class AppRouter {
         path: calendar,
         name: 'calendar',
         builder: (context, state) => const CalendarScreen(),
+      ),
+      GoRoute(
+        path: treatmentDetail,
+        name: 'treatmentDetail',
+        builder: (context, state) =>
+            TreatmentDetailScreen(id: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         path: addMedication,

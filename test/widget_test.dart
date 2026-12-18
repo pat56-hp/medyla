@@ -93,7 +93,74 @@ void main() {
     // En-tête de l'écran Traitements + onglets de statut.
     expect(find.text('Traitements'), findsWidgets);
     expect(find.text('Tous'), findsOneWidget);
-    expect(find.text('En cours'), findsOneWidget);
+    expect(find.text('En cours'), findsWidgets);
+    expect(find.text('En attente'), findsWidgets);
     expect(find.text('Terminés'), findsOneWidget);
+  });
+
+  testWidgets('Le détail d\'un traitement affiche ses onglets', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomDock),
+        matching: find.text('Traitements'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Amoxicilline').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('PROCHAINE PRISE'), findsOneWidget);
+    expect(find.text('Infos'), findsOneWidget);
+    expect(find.text('Historique'), findsOneWidget);
+    expect(find.text('Stock'), findsOneWidget);
+    expect(find.text('Marquer comme pris'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+
+    // Ne laisse pas la liste ouverte pour les tests suivants.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomDock),
+        matching: find.text('Accueil'),
+      ),
+    );
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Le profil affiche l\'identité et les réglages', (tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomDock),
+        matching: find.text('Profil'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Camille Martin'), findsWidgets);
+    expect(find.text('Informations personnelles'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Supprimer mes données'),
+      320,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Supprimer mes données'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(BottomDock),
+        matching: find.text('Accueil'),
+      ),
+    );
+    await tester.pumpAndSettle();
   });
 }
